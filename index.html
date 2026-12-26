@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>INFA MUSIC</title>
-<meta name="claude:search" content="App en español para componer y practicar con guitarra acústica de 6 cuerdas y voz. Improvisar crea canciones: acordes, letra editable o tarareo, melodía guía y riffs en tablatura. También trae compositor, jam, acordes, escalas, afinador, oído, canciones y teoría. Interfaz oscura con acentos naranjas.">
+<meta name="claude:search" content="App en español para componer y practicar con guitarra acústica de 6 cuerdas y voz. Improvisar crea canciones: acordes, letra editable o tarareo, melodía guía y riffs en tablatura, con rumba flamenca, rock, modo hit, capo automático y segunda guitarra. También trae compositor, jam, acordes, escalas, afinador, oído, canciones y teoría. Interfaz oscura con acentos naranjas.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f7b733'/%3E%3Cstop offset='1' stop-color='%23e2572b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 61C19 49 5 35 5 20 5 9 16 3 32 3s27 6 27 17c0 15-14 29-27 41z' fill='url(%23g)'/%3E%3Cpath d='M14 25h5l3-8 5 17 5-13 3 8 3-4h12' stroke='%230d0e11' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#0c0d10;--panel:#15171c;--panel2:#1c1f26;--line:#2a2e38;--text:#ebe7df;--mute:#9b978e;--acc:#f5a524;--acc2:#e2572b;--T:#4fb3a9;--S:#f5a524;--D:#e2572b;--P:#a78bfa;--X:#f472b6;--ok:#5fbf6a;--bad:#e2572b;--r:12px}
@@ -143,6 +143,7 @@ body.imp .gbar .grp:nth-child(-n+2){display:none}
 .isy{display:inline-flex;flex-direction:column;border-radius:4px}.isy i{font-style:normal;color:var(--acc);font-weight:700;font-size:14px;min-height:20px;width:0;white-space:nowrap}.isy small{font-size:11px;color:var(--mute);min-height:15px;padding-right:3px}.iw{display:inline-flex;margin-right:.36em}.isy.st span{font-weight:700}.isy.now span{background:var(--acc);color:#120c05;border-radius:4px}
 .iln .ct{flex:none;font-size:12px;color:var(--mute);white-space:nowrap}.iln input{flex:1;min-width:0;font-size:17px}
 @media(max-width:700px){#tab-impro button,#tab-impro select{min-height:42px}#tab-impro input[type=text]{font-size:16px}.iln .tx{font-size:18px;min-height:0!important}nav button{white-space:nowrap}#tab-impro .cs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#tab-impro .cs .chip{min-width:0;padding:6px 2px 4px}#tab-impro .cs .md svg{max-width:100%;height:auto}#tab-impro button.sm{padding:4px 8px}.itab{gap:6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.itab div{padding:5px}.itab pre{font-size:11.5px}}
+.ilab{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}.ilab .idea{margin:0;display:flex;flex-direction:column;align-items:flex-start}.ilab .idea>button{margin-top:auto}
 kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12px}
 </style>
 </head>
@@ -187,19 +188,21 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padd
    <label for="iVoz">Voz</label><select id="iVoz"><option value="grave">Grave</option><option value="medio">Media</option><option value="agudo">Aguda</option></select>
    <label for="iSurp">Sorpresa</label><input type="range" id="iSurp" min="0" max="1" step="0.05" style="width:100px">
   </div>
-  <div class="row" style="margin-top:10px"><input type="text" id="iHook" maxlength="70" placeholder="Tu frase gancho (opcional): se vuelve el centro del coro" style="flex:1;min-width:230px"><button class="pri bigplay" id="iNew">Crear canción</button><button id="iUndo" title="Recuperar la canción anterior">↶ Anterior</button></div>
+  <div class="row" style="margin-top:10px"><input type="text" id="iHook" maxlength="70" placeholder="Tu frase gancho (opcional): se vuelve el centro del coro" style="flex:1;min-width:230px"><button id="iHit" title="Precoro, poscoro, coro temprano y gancho repetido">Modo hit</button><button class="pri bigplay" id="iNew">Crear canción</button><button id="iUndo" title="Recuperar la canción anterior">↶ Anterior</button></div>
  </div>
  <div class="card ibar">
   <div class="row"><button class="pri" id="iPlay">▶ Canción completa</button>
-   <button id="iHum">Tarareo</button><button id="iVoice">Voz guía</button><button id="iPerc">Percusión</button><button id="iNotes">Ver notas</button>
+   <button id="iHum">Tarareo</button><button id="iVoice">Voz guía</button><button id="iPerc">Percusión</button><button id="iG2">2ª guitarra con capo</button><button id="iNotes">Ver notas</button>
    <label for="iBpm">BPM</label><input type="range" id="iBpm" min="50" max="150" style="width:110px"><b id="iBpmV"></b></div>
-  <div class="small muted" id="iMeta" style="margin-top:8px"></div>
+  <div class="small" id="iCapoTip" style="margin-top:8px"></div><div class="small muted" id="iMeta" style="margin-top:4px"></div>
  </div>
  <div class="card" style="margin-top:16px"><h3>Riff de entrada <em id="iRiffN"></em></h3>
   <div class="row"><button class="sm" id="iRiffPlay">▶ En bucle</button><select id="iRiffT" aria-label="Tipo de riff"></select><button class="sm" id="iRiffNew">↻ Otro riff</button></div>
   <p class="small muted" id="iRiffWhy"></p><div class="itab" id="iTab"></div>
   <div class="small muted">Líneas de arriba abajo: 1ª cuerda (aguda) a 6ª (grave). Los trastes se cuentan desde el capo. Los números de arriba son los tiempos del compás. <b>h</b> = hammer-on, <b>p</b> = pull-off.</div>
  </div>
+ <details class="card" id="iLabBox" style="margin-top:16px" open><summary>Laboratorio de hits: por qué funcionaron y cómo usar la idea</summary>
+  <p class="small muted">Se copia el mecanismo, no las notas: el riff sale nuevo, en tu tono y sobre tus acordes, y se descartan los que calcarían la melodía de estas referencias.</p><div class="ilab" id="iLab"></div></details>
  <div id="iSecs"></div>
  <div class="card" style="margin-top:16px"><h3>Mástil para improvisar encima</h3><div class="now-info" id="iNow"></div><div class="fbwrap" id="iFb"></div>
   <div class="small muted">Naranja = nota del acorde que suena: termina ahí tus frases. Gris = nota de paso. Deja una sección en bucle y contesta a la voz en los silencios.</div></div>
@@ -219,6 +222,10 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padd
    <li><b>Notas del acorde en los tiempos fuertes</b> y notas de paso en los débiles. <a href="https://www.edmprod.com/advanced-melodies-chord-tones-motifs/">EDMProd</a></li>
    <li><b>Riffs con apoyo en 1, 3 y 5</b> del acorde. <a href="https://blog.truefire.com/guitar-lessons/guitar-songwriting-tips-create-your-first-riff-truefire/">TrueFire</a>. Hammer-ons y pull-offs sobre cuerdas al aire: <a href="https://www.premierguitar.com/acoustic-adventures-a-twist-on-the-traditional">Premier Guitar</a>. Bajos que caminan hacia el acorde siguiente: <a href="https://www.guitarnoise.com/lesson/connecting-the-dots-part-3/">Guitar Noise</a>.</li>
    <li><b>Sinalefa y acento.</b> En español las vocales de dos palabras se juntan en una sílaba, y el conteo del verso depende del acento final. <a href="https://is.muni.cz/el/phil/jaro2021/SJIIA110/um/metrica_del_verso_espanol.pdf?lang=cs">Métrica del verso español</a></li>
+   <li><b>Modo hit.</b> Un estudio de Nunes, Ordanini y Valsesia sobre el Billboard Hot 100 asoció repetir el coro con llegar más alto en la lista (<a href="https://www.npr.org/2015/01/11/376496332/the-more-the-better-repetition-propels-songs-up-the-charts">NPR</a>). Otro, de Léveillé Gauvin, midió que las intros pasaron de unos 20 segundos a unos 5 entre 1986 y 2015 (<a href="https://news.osu.edu/has-music-streaming-killed-the-instrumental-intro/">Ohio State</a>). Son asociaciones, no garantías: ningún sistema predice un hit.</li>
+   <li><b>Melodías que se pegan.</b> Jakubowski y su equipo compararon 100 melodías pegajosas con otras similares: tenían tempo más rápido, un contorno común y algún salto o repetición fuera de lo normal. La "célula que se corea" sigue esa mezcla. <a href="https://www.apa.org/news/press/releases/2016/11/earworms">APA</a></li>
+   <li><b>Flamenco.</b> La cadencia andaluza se toca sobre todo "por arriba" (Am G F E) y "por medio" (Dm C Bb A), y la cejilla ajusta esa posición a la voz. <a href="https://revistas.um.es/flamenco/article/download/316591/223331/1082131">Universidad de Murcia</a>. Aquí hay rumba y aire de tangos en 4/4; no hay compás de 12 tiempos (soleá, bulería).</li>
+   <li><b>Dos guitarras, dos capos.</b> Una toca abajo y la otra los mismos acordes con otras formas y el capo más arriba. <a href="https://reverb.com/news/using-capos-and-alternate-tunings-for-depth-with-multiple-guitars">Reverb</a></li>
    <li><b>Práctica común de composición</b> (sin una fuente única): coro más agudo que la estrofa, silencio para respirar en cada verso, motivo repetido con final distinto y formas con cuerdas al aire.</li>
   </ul><p class="small muted">Son hábitos que suelen funcionar, no leyes. Si algo que rompe la regla te gusta más, quédate con eso.</p></details>
 </section>
@@ -829,6 +836,9 @@ const PATTERNS={
  travis:{n:'Travis picking',meter:4,sub:2,steps:[['B','t1'],'t2','B2','t1',['B','t2'],'t1','B2','t2']},
  reggae:{n:'Off-beat (reggae / ska)',meter:4,sub:2,steps:['','u','','u','','u','','u']},
  andaluz:{n:'Rasgueo andaluz',meter:4,sub:4,steps:['D','d','d','d','D','','U','','D','d','d','d','D','U','D','U']},
+ rumba:{n:'Rumba flamenca (con golpe)',meter:4,sub:4,steps:['D','','X','U','','U','X','U','D','','X','U','','U','X','U']},
+ tangos:{n:'Tangos flamencos (lento)',meter:4,sub:4,steps:['X','','D','','D','','d','U','D','','','U','D','','U','']},
+ rockac:{n:'Rock acústico',meter:4,sub:2,steps:['D','d','X','U','d','U','X','U']},
  huayno:{n:'Huayno (2/4)',meter:2,sub:4,steps:['D','','','U','D','','U','']},
  vals:{n:'Vals criollo (3/4)',meter:3,sub:2,steps:['B','','D','','D','U']},
  balada68:{n:'Balada 6/8 (arpegio)',meter:3,sub:2,steps:['B','t3','t2','t1','t2','t3']}
@@ -839,7 +849,7 @@ function playStep(ev,fr,t,dur,capo=S.capo){if(!ev)return;if(Array.isArray(ev)){e
  switch(ev){case'D':strum(fr,t,'D',.62,dur*2.6,capo);break;case'd':strum(fr,t,'D',.3,dur*1.2,capo);break;case'U':strum(fr,t,'U',.55,dur*2,capo);break;
   case'u':strum(fr.map((f,i)=>i<2?-1:f),t,'D',.45,dur*.7,capo);break;
   case'B':p(lead);break;case'B2':{const a=lead+2<=3&&fr[lead+2]>=0?lead+2:lead+1;p(a);break;}
-  case't1':p(5);break;case't2':p(4);break;case't3':p(3);break;}}
+  case't1':p(5);break;case't2':p(4);break;case't3':p(3);break;case'X':snare(t,.2);kick(t,.22);break;}}
 
 /* ===================== SECUENCIADOR ===================== */
 const NOW_HOOKS=[];
@@ -1570,6 +1580,10 @@ $('cCopy').onclick=()=>{if(!COMP.secs.Coro){toast('Primero predice la canción')
 /* ===================== IMPROVISAR ===================== */
 /* Todo se guarda en "formas" (como si no hubiera capo); el capo se suma solo al sonar. */
 const MOODS={
+ rumba:{n:'Rumba flamenca',d:'golpe y compás, por arriba o por medio',mode:'minor',bpm:108,pat:'rumba',keys:[9,2],st:'andaluz',g:'flam',capo:[2,3,4],th:'fuego'},
+ flamenco:{n:'Flamenco lento',d:'aire de tangos, cadencia andaluza',mode:'minor',bpm:80,pat:'tangos',keys:[9,2],st:'andaluz',g:'flam',capo:[2,3,4],th:'fuego'},
+ rock:{n:'Rockero',d:'menor, riff con quintas',mode:'minor',bpm:122,pat:'rockac',keys:[4,9],st:'pop-latino',g:'rock',capo:[0,2,3],th:'ruido'},
+ himno:{n:'Himno rock',d:'mayor, coro para gritar',mode:'major',bpm:104,pat:'rockac',keys:[7,2],st:'rock-es',g:'rock',capo:[2,3,4],th:'ruido'},
  melancolia:{n:'Melancolía',d:'menor, arpegio lento',mode:'minor',bpm:76,pat:'arpegio',keys:[9,4],st:'indie-triste'},
  nostalgia:{n:'Nostalgia',d:'mayor, picking',mode:'major',bpm:80,pat:'travis',keys:[7,0],st:'balada-pop'},
  camino:{n:'Camino',d:'folk de cantautor',mode:'major',bpm:92,pat:'travis',keys:[0,7,2],st:'folk'},
@@ -1578,8 +1592,31 @@ const MOODS={
  andaluz:{n:'Drama',d:'giro andaluz',mode:'minor',bpm:90,pat:'balada',keys:[9,4],st:'andaluz'},
  huayno:{n:'Andino',d:'pulso de huayno, 2/4',mode:'minor',bpm:92,pat:'huayno',keys:[9,4],st:'huayno'},
  vals:{n:'Criollo',d:'vals, 3/4',mode:'minor',bpm:112,pat:'vals',keys:[9,4],st:'vals'}};
+/* Progresiones por sección. Son fórmulas armónicas de uso común; la melodía y la letra se generan aparte. */
+const TPL={
+ flam:{Estrofa:['i VII VI V','V VI VII VI','iv III VI V','V VI V VI','i VI VII V'],Coro:['VI VII III V','III VII VI V','VI V VI V','iv VII III V','VI III VII V'],Precoro:['VI VII VI V','III VI VII V','i VI i V'],Puente:['III VII i V','VI III VI V','i III VII V']},
+ min:{Estrofa:['i VII VI VII','i VI III VII','i III VII IV','i VI i VII','i iv VI VII'],Coro:['III VII i VI','VI VII i III','VI III VII i','i VI III VII','VI VII III i'],Precoro:['VI III iv VII','iv i VI VII','VI i III VII'],Puente:['iv VI III VII','VI i iv V','III iv VI VII']},
+ maj:{Estrofa:['I V vi IV','I vi IV V','I IV vi V','I iii IV V','vi IV I V','I bVII IV I'],Coro:['IV V vi I','vi IV I V','I V vi IV','IV I V vi','IV vi V I'],Precoro:['ii vi IV V','IV vi ii V','IV I ii V'],Puente:['vi iii IV V','ii IV vi V','vi ii IV V']}};
+const tplOf=so=>MOODS[so.mood].g==='flam'?TPL.flam:(so.hit||MOODS[so.mood].g)?TPL[so.mode==='major'?'maj':'min']:null;
+const isFlam=so=>MOODS[so.mood].g==='flam';
+/* En flamenco el reposo es el acorde mayor (V del menor): se rotula como tónica. */
+const FDEG={V:'I',VI:'bII',VII:'bIII',i:'iv',III:'bVI',iv:'bvii'};
+const secsOf=so=>so.hit?['Estrofa','Coro','Precoro','Puente']:['Estrofa','Coro','Puente'];
+
 /* Letras: pares de versos de 8 sílabas métricas. Clave = rima asonante del 2.º verso. */
 const LYR={
+ fuego:{n:'Orgullo y fuego',v:{
+  eo:['Traigo la noche en las palmas|y el compás metido dentro','Cerraste mal esa puerta|y se nos coló el invierno','Me pides que baje el tono|y yo subo todo el cuerpo','Quemé la carta en el patio|y el humo escribió tu acento'],
+  aa:['Me diste sal en la herida|y yo te pedí más agua','Tengo un rencor educado|que te saluda y se calla','Tocan las seis en la torre|y a mí me sobra la cama','Juraste sobre una mesa|que cojea de una pata']},
+  h:['Que arda lo que quede','No me pidas que me calle','Quema, pero no me toques','A compás y sin permiso'],
+  r:{eo:['que el silencio tiene dueño','lo que quema deja hueco','yo no bailo por dinero'],aa:['que la pena también baila','la verdad no pide calma','tengo el orgullo en las palmas']},
+  b:['Si me voy, me voy bailando|que llorar es otra danza','No le debo nada al fuego|él me debe a mí la casa']},
+ ruido:{n:'Rebeldía y ruido',v:{
+  eo:['Subí el volumen del cuarto|hasta que tembló el espejo','Me vendieron un manual|para llegar en silencio','Tengo un motor en el pecho|que no arranca con consejos','Firmé con tinta invisible|todo lo que me pidieron'],
+  aa:['Nos dieron la misma llave|para puertas clausuradas','Dormí con las botas puestas|por si la noche llamaba','Perdí la cuenta de golpes|no perdí ninguna marcha','El amplificador zumba|y el miedo baja la cara']},
+  h:['No pienso bajar la voz','Hagan ruido por mí','Que tiemblen las paredes','Todavía estoy de pie'],
+  r:{eo:['el que manda está en el suelo','yo no nací para menos','si me caigo, caigo entero'],aa:['si se rompe, se repara','esta noche no se acaba','que se enteren en la plaza']},
+  b:['Bajen la luz un momento|quiero oír cómo respiran','Si esto se apaga mañana|que se apague haciendo ruido']},
  camino:{n:'Irse / camino',v:{
   eo:['Guardé la ropa en dos cajas|y el resto lo dejó el tiempo','Salió el bus de madrugada|y el frío subió primero','Dibujé un mapa en la mano|para no volver por miedo','Mi padre no dijo nada|me dio la mano y silencio','La terminal huele a lluvia|y a café de otro momento'],
   aa:['Quedó la luz encendida|del cuarto que no era casa','Conté postes en la ruta|para no contar las faltas','Llevo un cuaderno vacío|y una guitarra prestada','El pueblo se hizo pequeño|detrás de una curva larga','Nadie me pidió que vuelva|nadie me pidió que vaya']},
@@ -1610,14 +1647,27 @@ const LYR={
   h:['La ciudad no se ha dormido','Nadie duerme en esta calle','Que amanezca sin permiso','Luces de nadie'],
   r:{eo:['yo tampoco tengo sueño','cada foco es un secreto','y el asfalto guarda el cuento'],aa:['la guitarra no se apaga','queda un acorde en la sala','hoy la noche está contada']},
   b:['Si me pierdo, no me busquen|dejen prendida la plaza','Todo lo que hacía ruido|se va volviendo palabra']}};
+/* Precoro: sube la tensión antes del gancho */
+const PRE={camino:['Y si me tiemblan las piernas|que tiemblen mientras avanzo','No sé si el plan era bueno|sé que quedarme era malo'],ausencia:['Digo que ya no me importa|y dejo la luz prendida','Cuento hasta diez y respiro|y en el nueve ya te llamo'],
+ amor:['Y cuando busco la puerta|la puerta me lleva a ti','Yo que no creo en la suerte|hoy le compré dos boletos'],oficio:['Y cuando nadie me mira|es cuando más me equivoco','Vuelvo a contar hasta cuatro|y esta vez entro en el uno'],
+ ciudad:['Sube el volumen del barrio|baja el volumen del miedo','Y cuando cierran los bares|se abre la noche de veras'],fuego:['Y dale, que sube el aire|y dale, que no me rindo','Dame una vuelta y te digo|dame dos y no respondo'],
+ ruido:['Cuenta conmigo hasta cuatro|y después pierde la cuenta','Se acerca, sube, se tensa|y nadie suelta la cuerda']};
+const POST=['Oh, oh, oh|oh, eh, oh','Eh, eh, oh|oh, oh, eh','Oh, oh, eh, oh|oh, oh, oh'],POSTF=['Ay, ay, ay|ole, ay','Ay, le, le|le, le, ay'];
 /* Formas abiertas con color, por tonalidad de la forma */
 const OPENC={
  'major7':{I:['','320033'],IV:['add9','x32033'],vi:['m7','022033'],ii:['m7','x02010'],iii:['m7','x20202'],bVII:['maj7','xx3210']},
  'major0':{IV:['maj7','xx3210'],vi:['m7','x02010'],ii:['m7','xx0211'],iii:['m7','022030']},
  'major2':{vi:['m7','x20202'],IV:['add9','320203'],ii:['m7','022030'],iii:['m7','202220']},
  'minor9':{VI:['maj7','xx3210'],iv:['m7','xx0211'],III:['maj7','x32000'],v:['m7','022030']},
- 'minor4':{VI:['add9','x32033'],III:['','320033'],iv:['m7','x02010'],v:['m7','x20202'],V:['7','x21202']}};
+ 'minor4':{VI:['add9','x32033'],III:['','320033'],iv:['m7','x02010'],v:['m7','x20202'],V:['7','x21202']},
+ 'minor2':{VI:['','x10331'],III:['maj7','xx3210']}};
 const RIFFS={
+ celula:['Célula que se corea','Una frase corta de dos compases, casi toda por grados y con un salto. Se repite igual y solo cambia el final.'],
+ cuartas:['Cuartas paralelas','Dos cuerdas pisadas en el mismo traste se mueven juntas: pregunta, silencio, respuesta.'],
+ ostinato:['Bajo ostinato','El bajo repite el mismo ritmo en todos los acordes y el rasgueo responde arriba. Deja sitio para improvisar.'],
+ fijas:['Dos notas fijas','Las dos cuerdas agudas no cambian nunca. Se mueven el bajo y una voz del medio, y todo suena unido.'],
+ rockero:['Riff rockero con quintas','Golpe de raíz y quinta en los acentos, raíz apagada con la palma entre ellos, y salida pentatónica hacia el acorde siguiente.'],
+ falseta:['Falseta','El pulgar sostiene el bajo y la melodía baja por la escala, con ligados. Sobre el acorde de reposo aparece el semitono frigio.'],
  bajo:['Bajo que camina','El pulgar marca la raíz y las dos últimas notas de cada compás caminan por la escala hasta el acorde siguiente.'],
  ligado:['Ligados sobre el acorde','No sueltes la forma: un dedo adorna una nota del acorde con hammer-on y pull-off.'],
  drone:['Cuerda al aire fija','Una cuerda aguda suena igual en todos los acordes mientras el motivo se mueve al lado. El cambio está debajo.'],
@@ -1666,7 +1716,7 @@ function place(sy,g,jit,long){const n=sy.length;if(!n)return[];const N=2*g.G,LS=
 /* ---------- estado y contexto ---------- */
 let SONG=null,IHIST=[];
 const IP={on:false,run:0,timer:null,sec:null};
-const IU={mood:'melancolia',theme:'camino',key:'auto',voz:'medio',surp:.3,hook:'',hum:false,voice:true,perc:false,notes:false,riffT:'auto'};
+const IU={mood:'melancolia',theme:'camino',key:'auto',voz:'medio',surp:.3,hook:'',hum:false,voice:true,perc:false,notes:false,riffT:'auto',hit:true,capo:'auto',g2:false};
 function impCtx(so,fn){const a={key:S.key,mode:S.mode,capo:S.capo,surprise:S.surprise,bpm:S.bpm,pattern:S.pattern},b={boost:COMP.boost,strict:COMP.strict,surprise:COMP.surprise};
  Object.assign(S,{key:so.key,mode:so.mode,capo:0,surprise:so.surp,bpm:so.bpm,pattern:so.pat});Object.assign(COMP,{boost:STYLES[MOODS[so.mood].st].boost,strict:false,surprise:so.surp});
  try{return fn();}finally{Object.assign(S,a);Object.assign(COMP,b);}}
@@ -1682,31 +1732,38 @@ function dress(so,id){const o=(OPENC[so.mode+so.key]||{})[id];if(!o||so.plain[id
 const hard=(so,id)=>{const c=iChord(so,dress(so,id));return (['dim','m7b5'].includes(c.type)?2:0)+(isBarre(c.fr)||c.fr.filter(f=>f>0).some(f=>f>4)?1:0);};
 function genHarm(so,sec){const memo={},pen=items=>items.reduce((a,i)=>a+(memo[i.id]=memo[i.id]!=null?memo[i.id]:hard(so,i.id)),0)*9;
  const cur=so.secs[sec],V=so.secs.Estrofa,C=so.secs.Coro,id=x=>x?ids(x.items):null;const avoid=[id(cur),sec!=='Estrofa'&&id(V),sec!=='Coro'&&id(C),sec!=='Puente'&&id(so.secs.Puente)].filter(Boolean);
- const [role,pool,end,ctx]={Estrofa:['Estrofa','verse',()=>true,{loop:true}],Coro:['Coro','chorus',()=>true,{loop:true,compare:id(V)}],Puente:['Puente','bridge',x=>fnOf(x)==='D',{compare:id(C),prev:C&&lastId(C.items),next:C&&C.items[0].id}]}[sec];
+ const [role,pool,end,ctx]={Estrofa:['Estrofa','verse',()=>true,{loop:true}],Coro:['Coro','chorus',()=>true,{loop:true,compare:id(V)}],Puente:['Puente','bridge',x=>fnOf(x)==='D',{compare:id(C),prev:C&&lastId(C.items),next:C&&C.items[0].id}],
+  Precoro:['Precoro','pre',x=>fnOf(x)==='D',{prev:V&&lastId(V.items),next:C&&C.items[0].id}]}[sec];
+ const tp=tplOf(so);if(tp&&(isFlam(so)||sec==='Precoro'||Math.random()>so.surp*.6)){const used=['Estrofa','Coro','Precoro','Puente'].map(k=>id(so.secs[k])).filter(Boolean).map(a=>a.join(' '));let o=tp[sec].filter(x=>!used.includes(x));if(!o.length)o=tp[sec];
+  const c0=sec==='Coro'&&V?V.items[0].id:null,sco=x=>pen(x.split(' ').map(id=>({id})))+(x.split(' ')[0]===c0?6:0)+Math.random()*7;
+  const best=o.map(x=>[sco(x),x]).sort((a,b)=>a[0]-b[0])[0][1];so.secs[sec]={...(cur||{}),items:best.split(' ').map(i=>dress(so,i))};return;}
  let L=impCtx(so,()=>genCands(role,4,pool,end,{...ctx,avoid,pen,top:14}));if(!L.length)L=[{items:(so.mode==='major'?['vi','IV','I','V']:['VI','VII','i','V']).map(i=>({id:i})),sc:{total:0}}];
  const val=x=>x.sc.total-pen(x.items);const best=val(L[0]);L=L.filter(x=>val(x)>best-14);
  so.secs[sec]={...(cur||{}),items:rnd(L).items.map(i=>dress(so,i.id))};}
 
 /* ---------- melodía: un esqueleto de notas por cada casilla del compás ---------- */
-function vRange(so){if(rMin!=null&&rMax-rMin>=16&&so.voz==='mia')return [rMin+2-so.capo,rMax-2-so.capo];return RANGES[so.voz]||RANGES.medio;}
+function vRange(so){const vc=so.vcap||0;if(rMin!=null&&rMax-rMin>=16&&so.voz==='mia')return [rMin+2-vc,rMax-2-vc];return (RANGES[so.voz]||RANGES.medio).map(x=>x-vc);}
 const SHAPES=[x=>Math.sin(Math.PI*x),x=>x,x=>1-x,x=>1-Math.sin(Math.PI*x),x=>x<.5?1-2*x*.6:.4+(x-.5)*.8];
 function phrase(so,g,ch,center,amp,shape,endPc){const sc=iScale(so),[lo,hi]=vRange(so),pool=[];for(let m=lo;m<=hi;m++)if(sc.includes(md(m)))pool.push(m);
  const N=2*g.G,sk=new Array(N),near=(t,ok,from)=>{let b=null,bc=1e9;for(let m=lo;m<=hi;m++){if(!ok(md(m)))continue;const c=Math.abs(m-t)+(from!=null?Math.max(0,Math.abs(m-from)-5)*2+(m===from?1.8:0):0)+Math.random()*1.2;if(c<bc){bc=c;b=m;}}return b;};
  let prev=null;for(let s=0;s<N;s+=2){const c=ch[Math.floor(s/g.G)],strong=strength(s,g)>=2||s%g.G===0;const t=center+(shape(s/(N-2))-.5)*amp;
-  let ok=strong||Math.random()<.35?p=>c.pcs.includes(p):p=>sc.includes(p)&&!c.pcs.some(q=>md(p-q)===1&&!c.pcs.includes(p));
+  let ok=strong||Math.random()<.35?p=>c.pcs.includes(p):p=>sc.includes(p)&&!c.pcs.some(q=>!c.pcs.includes(p)&&(isFlam(so)?!sc.includes(q)&&md(q-p)===1:md(p-q)===1));
   if(endPc!=null&&s>=g.G+2&&c.pcs.includes(endPc))ok=p=>p===endPc;prev=sk[s]=near(t,ok,prev);}
  for(let s=1;s<N;s+=2){const a=sk[s-1],b=s+1<N?sk[s+1]:a;const bt=pool.filter(p=>p>Math.min(a,b)&&p<Math.max(a,b));
   if(bt.length)sk[s]=bt[Math.floor(bt.length/2)];else if(a===b&&Math.random()<.5){const i=pool.indexOf(a);sk[s]=i<0?a:(pool[i+(Math.random()<.5?1:-1)]||a);}else sk[s]=a;}
  return sk;}
 function genMel(so,sec){const x=so.secs[sec],g=gridOf(so.pat),[lo,hi]=vRange(so),c=x.items.map(i=>iChord(so,i));
- const pos={Estrofa:.34,Coro:.7,Puente:.48}[sec],amp=sec==='Coro'?7:5.5,ce=lo+(hi-lo)*pos,sh=shuf(SHAPES);const last=c[3];
- const endPc=sec==='Coro'&&last.pcs.includes(so.key)?so.key:null;
- x.jit=[...Array(2*g.G)].map(()=>Math.random()*.9);x.A=phrase(so,g,[c[0],c[1]],ce,amp,sh[0]);x.B=phrase(so,g,[c[2],c[3]],ce+(sec==='Coro'?1:-1),amp,sh[1]);
- const E=phrase(so,g,[c[2],c[3]],ce-(sec==='Puente'?-2:1),amp,SHAPES[2],endPc);x.E=x.B.map((m,s)=>s<g.G-2?m:E[s]);
+ const pos={Estrofa:.34,Coro:.7,Puente:.48,Precoro:.5}[sec],amp=sec==='Coro'?7:5.5,ce=lo+(hi-lo)*pos,sh=shuf(SHAPES);const last=c[3];
+ const hm=isFlam(so)?md(so.key+7):so.key,endPc=sec==='Coro'&&last.pcs.includes(hm)?hm:null;
+ x.syn=(so.hit||MOODS[so.mood].g)&&sec!=='Puente'?[...Array(2*g.G)].map((_,s)=>s>0&&s%2===0&&Math.random()<(s===g.G?.45:.3)):null;
+ x.jit=[...Array(2*g.G)].map(()=>Math.random()*.9);x.A=phrase(so,g,[c[0],c[1]],ce-(sec==='Precoro'?2:0),amp,sec==='Precoro'?SHAPES[1]:sh[0]);x.B=phrase(so,g,[c[2],c[3]],ce+(sec==='Coro'?1:-1),amp,sh[1]);
+ const E=phrase(so,g,[c[2],c[3]],ce-(sec==='Puente'||sec==='Precoro'?-2:1),amp,SHAPES[sec==='Precoro'?1:2],endPc);x.E=x.B.map((m,s)=>s<g.G-2?m:E[s]);
  if(sec==='Coro'&&so.secs.Estrofa.A){const top=y=>Math.max(...y.A,...y.B,...y.E);let k=0;while(top(x)<=top(so.secs.Estrofa)+1&&k++<8){x.A=phrase(so,g,[c[0],c[1]],ce+k,amp+k*.5,SHAPES[0]);x.B=phrase(so,g,[c[2],c[3]],ce+k,amp,sh[1]);x.E=x.B.map((m,s)=>s<g.G-2?m:E[s]);}}}
 /* Una línea cantada: sílabas + casilla + nota */
 function sing(so,sec,i,text,nl){const x=so.secs[sec],g=gridOf(so.pat),sy=silabas(text),sl=place(sy,g,x.jit,sec==='Coro'),sk=i%2===0?x.A:i===nl-1?x.E:x.B,N=2*g.G;
- return sy.map((o,k)=>{const s=sl[k],nx=k+1<sl.length?sl[k+1]:Math.min(N-1,s+(sec==='Coro'?g.G/2+1:g.G/2-1));return {...o,s,d:Math.max(.5,Math.min(nx-s,sec==='Coro'?g.G/2:g.G/2-1)),m:sk[Math.min(N-1,Math.floor(s))]};});}
+ /* anticipación: algunas sílabas entran una casilla antes del pulso y conservan su nota */
+ const og=sl.slice();if(x.syn)sl.forEach((s,k)=>{if(x.syn[s]&&(k?sl[k-1]<s-1:s>1))sl[k]=s-1;});
+ return sy.map((o,k)=>{const s=sl[k],nx=k+1<sl.length?sl[k+1]:Math.min(N-1,s+(sec==='Coro'?g.G/2+1:g.G/2-1));return {...o,s,o:og[k],d:Math.max(.5,Math.min(nx-s,sec==='Coro'?g.G/2:g.G/2-1)),m:sk[Math.min(N-1,Math.floor(og[k]))]};});}
 
 /* ---------- letra ---------- */
 function pickCoup(T,cls,n,not=[]){const w=l=>l.split(' ').pop();const r=[];for(const c of [...shuf(T.v[cls].filter(c=>!not.includes(c))),...shuf(T.v[cls])]){if(r.length<n&&!r.some(q=>w(q)===w(c)||q===c))r.push(c);}return r;}
@@ -1714,23 +1771,54 @@ const cut2=a=>a.flatMap(c=>c.split('|'));
 function genLyr(so,only){const T=LYR[so.theme],L=so.lyr;const flat=x=>x?[x[0]+'|'+x[1],x[2]+'|'+x[3]]:[];
  if(!only||only==='v1'||only==='v2'){const k=only?(so.cls||'eo'):(so.cls=rnd(['eo','aa']));if(only!=='v2')L.v1=cut2(pickCoup(T,k,2,[...flat(L.v1),...(only?flat(L.v2):[])]));if(only!=='v1')L.v2=cut2(pickCoup(T,k,2,[...flat(L.v1),...flat(only?L.v2:null)]));}
  if(!only||only==='c'){const k=so.cls==='eo'?'aa':'eo',old=(L.c||[])[0],h=so.hook||rnd(T.h.filter(x=>x!==old)),r=shuf(T.r[k]);L.c=[h,r[0],h,r[1]];}
+ if(so.hit&&(!only||only==='pre'))L.pre=rnd(PRE[so.theme].filter(b=>!L.pre||b!==L.pre.join('|'))).split('|');
+ if(so.hit&&(!only||only==='post')){const P=isFlam(so)?POSTF:POST;L.post=rnd(P.filter(b=>!L.post||b!==L.post.join('|'))).split('|');}
  if(!only||only==='p')L.p=rnd(T.b.filter(b=>!L.p||b!==L.p.join('|'))).split('|');}
 
 /* ---------- riff ---------- */
 function loc(m,maxS=5){for(let s=maxS;s>=0;s--){const f=m-TUNING[s];if(f>=0&&f<=4)return {s,f};}return null;}
-function genRiff(so,type){const t=type&&type!=='auto'?type:rnd(Object.keys(RIFFS).filter(k=>!so.riff||k!==so.riff.t)),g=gridOf(so.pat),G=g.G,sc=iScale(so),c=so.secs.Estrofa.items.map(i=>iChord(so,i)),half=G===6?3:4;
+/* Descarta secuencias de alturas que calquen los riffs de referencia (relativas a la primera nota) */
+const REF=['0,0,3,0,-2,-4,-5','0,3,0,-2,-4,-5','0,3,5','0,3,6,5'];const calco=a=>{const q=a.map(m=>m-a[0]).join();return REF.some(z=>q===z||q.startsWith(z+','));};
+/* Canciones reales: el dato, el mecanismo y la herramienta que lo aplica */
+const LAB=[
+ {s:'Seven Nation Army',a:'The White Stripes',g:'rock',t:'celula',q:'Siete notas, casi todas por grados. Jack White quería una canción sin coro que igual retuviera: el riff es el gancho, y hoy se corea en estadios.',u:'https://en.wikipedia.org/wiki/Seven_Nation_Army'},
+ {s:'Smoke on the Water',a:'Deep Purple',g:'rock',t:'cuartas',q:'Cuatro notas de la escala de blues armonizadas en cuartas paralelas. Un estudio de melodías pegajosas la cita por unir un contorno común con repeticiones e intervalos poco comunes.',u:'https://wikiwand.com/en/articles/Smoke_on_the_Water'},
+ {s:'Entre dos aguas',a:'Paco de Lucía',g:'flam',t:'ostinato',q:'Rumba con bajo y bongós en lugar de palmas, nacida como improvisación en el estudio. Una base estable deja libre a la guitarra que improvisa.',u:'https://en.wikipedia.org/wiki/Entre_dos_aguas_(song)'},
+ {s:'Wonderwall',a:'Oasis',g:'',t:'fijas',q:'Capo 2 y los mismos dos dedos en el traste 3 durante casi todos los acordes. El oído escucha un hilo que no se corta.',u:'https://tabs.ultimate-guitar.com/tab/oasis/wonderwall-chords-130131'},
+ {s:'De música ligera',a:'Soda Stereo',g:'rock',act:'loop',q:'Cuatro acordes que se repiten en toda la canción. El contraste lo ponen la melodía y la intensidad, no la armonía.',u:'https://es.ultimate-guitar.com/tab/85053'},
+ {s:'Hotel California',a:'Eagles',g:'flam',act:'g2',q:'La guitarra acústica de la intro va con capo 7: formas fáciles en un registro que casi suena a otro instrumento. "Here Comes the Sun" también usa capo 7.',u:'https://www.guitarworld.com/lessons/techniques/capo-at-7th-fret'}];
+function genRiff(so,type){const rp={flam:['falseta','falseta','ostinato','ostinato','gancho','ligado'],rock:['celula','celula','rockero','cuartas','frase','gancho']}[MOODS[so.mood].g]||(so.hit?['fijas','fijas','celula','gancho','ligado','bajo']:['bajo','ligado','drone','frase','fijas','gancho']);
+ const t=type&&type!=='auto'?type:rnd(rp.filter(k=>!so.riff||k!==so.riff.t)),g=gridOf(so.pat),G=g.G,sc=iScale(so),c=so.secs.Estrofa.items.map(i=>iChord(so,i)),half=G===6?3:4;
  const lead=x=>x.fr.findIndex(f=>f>=0),up=x=>[2,3,4,5].filter(s=>s>lead(x)&&x.fr[s]>=0);const bars=[];const seed=Math.floor(Math.random()*3);
  if(t==='gancho'){const L=sing(so,'Coro',0,so.lyr.c[0],4),L2=sing(so,'Coro',3,so.lyr.c[3],4),cc=so.secs.Coro.items.map(i=>iChord(so,i));
   let mx=Math.max(...L.map(n=>n.m),...L2.map(n=>n.m)),sh=0;while(mx+sh>68)sh-=12;while(mx+sh<=56)sh+=12;
   for(let b=0;b<4;b++){const src=b<2?L:L2,x=cc[b],b0=lead(x),N=[{s:b0,f:x.fr[b0],at:0}];
-   src.filter(n=>Math.floor(n.s/G)===b%2).forEach(n=>{let m=n.m+sh;while(m<50)m+=12;const p=loc(m);if(p&&!N.some(q=>q.at===n.s%G&&q.s===p.s))N.push({...p,at:n.s%G});});bars.push({ci:b,sec:'Coro',n:N});}
+   src.filter(n=>Math.floor(n.s/G)===b%2).forEach(n=>{let m=n.m+sh;while(m<50)m+=12;const p=loc(m);if(p&&!N.some(q=>q.at===n.s%G&&q.s===p.s))N.push({...p,at:n.s%G});});if(N.length<2){const h=[4,3,5].find(q=>x.fr[q]>=0);if(h!=null)N.push({s:h,f:x.fr[h],at:G/2});}bars.push({ci:b,sec:'Coro',n:N});}
   return so.riff={t,bars};}
  const pent=(so.mode==='major'?[0,2,4,7,9]:[0,3,5,7,10]).map(i=>md(so.key+i)),cell=rnd(G===6?[[0,2,3],[0,1,3],[0,3,4]]:[[0,2,3,5],[0,1,3,4],[0,3,4,6],[0,2,3,4]]);
  const dr=[5,4,3].map(s=>[s,c.filter(x=>x.pcs.includes(md(TUNING[s]))).length*2+(sc.includes(md(TUNING[s]))?1:-9)+Math.random()]).sort((a,b)=>b[1]-a[1])[0][0];
+ if(t==='celula'){const op=[];for(let m=43;m<=59;m++)if(sc.includes(md(m)))op.push(m);const root=isFlam(so)?md(so.key+7):so.key,r0=op.findIndex((m,i)=>m>=45&&md(m)===root),RT=G===6?[[[0,3,4],[0,2]],[[0,2,3],[0,3]],[[0,1,3],[0,3]]]:[[[0,3,4,6],[0,4]],[[0,3,6],[0,3,4]],[[0,2,3,6],[0,3]],[[0,3,4],[0,3,6]]];
+  let rt,co,L;do{rt=rnd(RT);co=rnd([[0,0,1,2,1,0],[0,1,2,1,-1,0],[0,2,1,0,1,-1],[0,-1,0,2,1,0],[2,1,0,0,-1,0]]).slice();const j=1+Math.floor(Math.random()*4);co[j]+=rnd([2,3,-2]);
+   L=[0,1,2,3].map(b=>{const k0=b%2?rt[0].length:0;return rt[b%2].map((at,k)=>{let m=op[Math.max(0,Math.min(op.length-1,r0+(co[k0+k]||0)))];const lastN=b===3&&k===rt[1].length-1;if(k===0||lastN)m=op.filter(z=>c[b].pcs.includes(md(z))).reduce((a,z)=>Math.abs(z-m)<Math.abs(a-m)?z:a);return {m,at};});});}while(calco(L.slice(0,2).flat().map(n=>n.m)));
+  return so.riff={t,bars:L.map((n,b)=>({ci:b,sec:'Estrofa',n:n.map(q=>({...loc(q.m,3),at:q.at}))}))};}
+ if(t==='cuartas'){const bl=so.mode==='major'?pent:pent.concat(md(so.key+6)),fs=[0,1,2,3,4,5].filter(f=>bl.includes(md(55+f))||pent.includes(md(50+f))),RT=G===6?[[0,2],[1,3],[0,2],[0,3]]:rnd([[[0,2,4],[1,3],[0,2,4],[0,3]],[[0,3,4],[0,3],[0,3,4],[0,2,4]],[[0,2,3],[2,4],[0,2,3],[0,4]]]);let L;
+  do{const w=[0,1,2].map(()=>Math.floor(Math.random()*fs.length)),z=[0,1,2].map(()=>Math.floor(Math.random()*fs.length));L=RT.map((a,b)=>a.map((at,k)=>{let f=fs[(b%2?z:w)[k]];if(k===(b===3?a.length-1:0)){const ok=fs.filter(q=>c[b].pcs.includes(md(55+q))||c[b].pcs.includes(md(50+q)));if(ok.length)f=ok.reduce((p,q)=>Math.abs(q-f)<Math.abs(p-f)?q:p);}return {f,at};}));}while(new Set(L[0].map(n=>n.f)).size<2||calco(L.slice(0,2).flat().map(n=>n.f)));
+  return so.riff={t,bars:L.map((a,b)=>({ci:b,sec:'Estrofa',n:a.flatMap(q=>[{s:2,f:q.f,at:q.at},{s:3,f:q.f,at:q.at}])}))};}
+ const fx=t==='fijas'?[[3,3],[0,0],[1,0],[3,0],[0,3]].map(p=>[c.reduce((a,x)=>a+x.pcs.includes(md(59+p[0]))+x.pcs.includes(md(64+p[1])),0)-(p.some((f,i)=>!sc.includes(md([59,64][i]+f)))?9:0)-c.filter(x=>p.some((f,i)=>x.pcs.some(q=>md([59,64][i]+f-q)===1))).length*1.5+Math.random()*.5,p]).sort((a,b)=>b[0]-a[0])[0][1]:null;
  let pm=null;c.forEach((x,b)=>{const nx=c[(b+1)%4],b0=lead(x),N=[{s:b0,f:x.fr[b0],at:0}],U=up(x);const push=(s,f,at,k)=>{if(at<G&&!N.some(q=>q.s===s&&q.at===at))N.push(k?{s,f,at,k}:{s,f,at});};
   if(t==='bajo'){const pk=at=>U.slice(-2).forEach(s=>push(s,x.fr[s],at));pk(2);if(G===8)pk(4);
    const cur=TUNING[b0]+x.fr[b0],tg=TUNING[lead(nx)]+nx.fr[lead(nx)];const wk=d=>{const r=[];let m=tg;while(r.length<2&&m>=40&&m<=60){m+=d;if(sc.includes(md(m))&&m>=40)r.unshift(m);}return r.length===2?r:null;};
    const w=(tg>cur?wk(-1)||wk(1):wk(1)||wk(-1))||[];w.forEach((m,i)=>{const p=loc(m,3);if(p)push(p.s,p.f,G-2+i);});}
+  else if(t==='ostinato'){const hi=[3,4,5].filter(s=>x.fr[s]>=0),up5=[1,2,3].filter(s=>s!==b0&&s<=b0+2&&s>b0&&x.fr[s]>=0)[0],st=at=>hi.forEach(s=>push(s,x.fr[s],at));
+   if(G===6){st(2);if(up5!=null)push(up5,x.fr[up5],3);st(4);}else{st(2);if(up5!=null){push(up5,x.fr[up5],3);push(up5,x.fr[up5],6);}st(5);push(b0,x.fr[b0],7);}}
+  else if(t==='fijas'){const mid=U.filter(s=>s<4),q=at=>{push(4,fx[0],at);push(5,fx[1],at);};q(2);if(mid.length){push(mid[seed%mid.length],x.fr[mid[seed%mid.length]],1);push(mid[(seed+1)%mid.length],x.fr[mid[(seed+1)%mid.length]],3);}if(G===8){push(b0,x.fr[b0],4);q(5);if(mid.length)push(mid[seed%mid.length],x.fr[mid[seed%mid.length]],6);}else q(4);}
+  else if(t==='rockero'){const pw=at=>{push(b0,x.fr[b0],at);push(b0+1,x.fr[b0]+2,at);};N.length=0;pw(0);const mu=at=>{if(at<G-2)N.push({s:b0,f:x.fr[b0],at,q:1});};
+   const acc=G===6?[3]:[[3],[3,5],[4]][seed];for(let at=1;at<G-2;at++)acc.includes(at)?pw(at):mu(at);
+   const tg=TUNING[lead(nx)]+nx.fr[lead(nx)],cur=TUNING[b0]+x.fr[b0],d=tg>cur?-1:1,w=[];for(let m=tg+d;w.length<2&&m>=40&&m<=59;m+=d)if(pent.includes(md(m)))w.unshift(m);w.forEach((m,i)=>{const p=loc(m,3);if(p)push(p.s,p.f,G-2+i);});}
+  else if(t==='falseta'){const V=x.root===md(so.key+7),ss=V&&isFlam(so)?sc.map(p=>p===md(so.key+10)?md(so.key+11):p):sc,op=[];for(let m=55;m<=68;m++)if(ss.includes(md(m)))op.push(m);
+   const ct=op.map((m,i)=>i).filter(i=>i>=3&&x.pcs.includes(md(op[i]))),i0=ct.length?ct.reduce((a,i)=>Math.abs(op[i]-(pm||63))<Math.abs(op[a]-(pm||63))?i:a):4;pm=op[i0]+(b%2?1:-1);
+   let of=[[0,1,0,-1,-2,-1],[0,-1,-2,-1,-2,-3],[0,-1,0,-1,-2,-3]][(seed+(b===3?1:0))%3],pv=null;if(G===6)of=of.slice(0,4);
+   of.forEach((o,k)=>{let m=op[Math.max(0,Math.min(op.length-1,i0+o))];if(k===of.length-1)m=op.filter(z=>x.pcs.includes(md(z))).reduce((a,z)=>Math.abs(z-m)<Math.abs(a-m)?z:a);const p=loc(m);if(!p)return;const lig=pv&&pv.s===p.s&&pv.f!==p.f&&k%2===1;push(p.s,p.f,k+1,lig?(p.f>pv.f?'h':'p'):null);pv=p;});}
   else if(t==='ligado'){const cs=U.map(s=>{const f=x.fr[s];let r=null;if(f>0)for(const l of [f-2,f-1])if(l>=0&&r==null&&sc.includes(md(TUNING[s]+l)))r=l;if(r==null&&f===0)for(const h of [2,1,3])if(r==null&&sc.includes(md(TUNING[s]+h)))r=h;return r==null?null:{s,f,r};}).filter(Boolean);
    const q=cs.length?cs[Math.min(cs.length-1,seed)]:null;const others=U.filter(s=>!q||s!==q.s);
    if(q){const lo=Math.min(q.f,q.r),hi=Math.max(q.f,q.r);push(q.s,lo,half-1);push(q.s,hi,half,'h');if(b%2===1){push(q.s,hi,G-2);push(q.s,lo,G-1,'p');}else if(others.length)push(others[others.length-1],x.fr[others[others.length-1]],G-2);}
@@ -1748,33 +1836,43 @@ function tabBar(so,b){const G=gridOf(so.pat).G,rows=[5,4,3,2,1,0].map(s=>['e','B
 
 /* ---------- crear ---------- */
 function newSong(){const m=MOODS[IU.mood],key=IU.key==='auto'?rnd(m.keys):+IU.key;
- const so={v:1,mood:IU.mood,theme:IU.theme,mode:m.mode,key,capo:+$('iCapo').value||0,bpm:m.bpm,pat:m.pat,surp:IU.surp,voz:IU.voz,hook:IU.hook.trim(),plain:{},secs:{},lyr:{}};
+ const so={v:1,mood:IU.mood,theme:IU.theme,mode:m.mode,key,hit:IU.hit,capo:0,bpm:m.bpm,pat:m.pat,surp:IU.surp,voz:IU.voz,hook:IU.hook.trim(),plain:{},secs:{},lyr:{}};
+ so.capo=so.vcap=IU.capo==='auto'?rnd(m.capo||[2,3,4]):+IU.capo;
  Object.keys(DEG[m.mode]).forEach(id=>{if(Math.random()<.2&&hard({...so,plain:{[id]:1}},id)===0)so.plain[id]=1;});
- ['Estrofa','Coro','Puente'].forEach(s=>{genHarm(so,s);genMel(so,s);});genLyr(so);genRiff(so,IU.riffT);return so;}
+ secsOf(so).forEach(s=>{genHarm(so,s);genMel(so,s);});genLyr(so);genRiff(so,IU.riffT);return so;}
 function iPush(){if(SONG){IHIST.push(JSON.stringify(SONG));if(IHIST.length>25)IHIST.shift();}}
 function iStore(){try{localStorage.setItem('infa_impro',JSON.stringify({song:SONG,ui:IU}));}catch(e){}}
 function iChange(fn){impStop();iPush();fn(SONG);renderImpro();iStore();}
 
 /* ---------- partes ---------- */
-const PARTS=[['v1','Estrofa 1','Estrofa'],['c','Coro','Coro'],['v2','Estrofa 2','Estrofa'],['p','Puente','Puente']];
+const PARTS=[['v1','Estrofa 1','Estrofa'],['pre','Precoro','Precoro'],['c','Coro','Coro'],['post','Poscoro','Coro'],['v2','Estrofa 2','Estrofa'],['p','Puente','Puente']];
+const partsOf=so=>PARTS.filter(p=>so.lyr[p[0]]);
 const PKEY=Object.fromEntries(PARTS.map(p=>[p[0],p]));
 function partBars(so,k){if(k==='riff')return so.riff.bars.map((b,i)=>({c:iChord(so,so.secs[b.sec].items[b.ci]),riff:b.n,ri:i}));
- if(k==='fin')return [{c:iChord(so,dress(so,iTon(so))),fin:true}];
+ if(k==='riff2')return partBars(so,'riff').slice(0,2);
+ if(k==='fin')return [{c:iChord(so,dress(so,isFlam(so)?'V':iTon(so))),fin:true}];
  const sec=PKEY[k][2],G=gridOf(so.pat).G,L=so.lyr[k],out=[];L.forEach((t,i)=>{const ev=sing(so,sec,i,t,L.length);[0,1].forEach(b=>out.push({c:iChord(so,so.secs[sec].items[(i%2)*2+b]),part:k,line:i,
   ev:ev.map((e,j)=>({...e,j})).filter(e=>Math.floor(e.s/G)===b).map(e=>({...e,s:e.s-b*G}))}));});return out;}
-const FULL=['riff','v1','c','v2','c','p','c','fin'];
+const fullOf=so=>so.hit?['riff2','v1','pre','c','post','v2','pre','c','post','p','c','post','fin']:['riff','v1','c','v2','c','p','c','fin'];
+/* ---------- segunda guitarra: mismos acordes, otro capo y otras formas ---------- */
+function g2Chord(so,c,cap){const root=md(c.root+so.capo-cap),b={m7:'m',maj7:'',add9:'','7':'7'}[c.type];let best=null;
+ for(const t of [c.type,b]){if(t==null)continue;const v=voicings(root,t)[0];if(!v)continue;const h=(isBarre(v.fr)||v.fr.some(f=>f>4)?1:0);const o={root,type:t,fr:v.fr,h,name:nn(root,defFlat(root,t))+t};if(!best||h<best.h)best=o;}return best;}
+let G2M={};function g2Capo(so){const cs=secsOf(so).flatMap(s=>so.secs[s].items.map(i=>iChord(so,i))),k=so.capo+'|'+cs.map(c=>c.root+c.type).join();if(G2M.k===k)return G2M.v;let b=null;
+ (so.mode==='major'?[7,0,2,9,4]:[9,4,2]).forEach(sh=>{const cap=md(so.key+so.capo-sh);if(cap<2||cap>9||Math.abs(cap-so.capo)<2)return;const sc=cs.reduce((a,c)=>a+g2Chord(so,c,cap).h,0)*3+Math.abs(Math.abs(cap-so.capo)-5)*.4;if(!b||sc<b[0])b=[sc,cap];});
+ G2M={k,v:b?b[1]:null};return G2M.v;}
 
 /* ---------- reproductor propio (no toca el Jam ni el Compositor) ---------- */
 function impStop(){if(!IP.on)return;IP.on=false;IP.run++;clearInterval(IP.timer);killAudio();document.querySelectorAll('#tab-impro .now').forEach(e=>e.classList.remove('now'));IP.sec=null;impBtns();updStop();}
-function impPlay(k){const same=IP.on&&IP.sec===k;stopAll();if(same)return;ac();const seq=k==='all'?FULL.flatMap(p=>partBars(SONG,p)):partBars(SONG,k);
+function impPlay(k){const same=IP.on&&IP.sec===k;stopAll();if(same)return;ac();const seq=k==='all'?fullOf(SONG).flatMap(p=>partBars(SONG,p)):partBars(SONG,k);
  Object.assign(IP,{on:true,sec:k,run:IP.run+1,i:0,next:ctx.currentTime+.12,seq,loop:k!=='all'});IP.timer=setInterval(impTick,40);impTick();impBtns();updStop();}
 function impAt(t,run,fn){uiAt(t,()=>{if(IP.on&&IP.run===run)fn();});}
 function impTick(){const so=SONG,P=PATTERNS[so.pat],G=gridOf(so.pat).G,run=IP.run;
  while(IP.on&&IP.next<ctx.currentTime+.2){if(IP.i>=IP.seq.length){if(IP.loop)IP.i=0;else{if(ctx.currentTime>IP.next-.05)impStop();return;}}
   const b=IP.seq[IP.i++],t=IP.next,beat=60/so.bpm,sl=beat*P.meter/G,sd=beat/P.sub;
   if(b.fin)strum(b.c.fr,t,'D',.7,3,so.capo);
-  else if(b.riff)b.riff.forEach(n=>pluck(TUNING[n.s]+n.f+so.capo,t+n.at*sl,n.k?.5:.82,sl*3));
+  else if(b.riff)b.riff.forEach(n=>pluck(TUNING[n.s]+n.f+so.capo,t+n.at*sl,n.k||n.q?.5:.82,n.q?sl*.55:sl*3));
   else P.steps.forEach((e,i)=>playStep(e,b.c.fr,t+i*sd,sd,so.capo));
+  const cp2=IU.g2&&!b.fin&&!b.riff?g2Capo(so):null;if(cp2!=null){const v=g2Chord(so,b.c,cp2),U=[1,2,3,4,5].filter(s=>v.fr[s]>=0).slice(-4),n=P.meter*2;for(let i=0;i<n;i++){const s=U[[0,2,1,3,2,1,3,2][i%8]%U.length];pluck(TUNING[s]+v.fr[s]+cp2,t+i*beat/2,.36,beat*1.4);}}
   if(IU.perc&&!b.fin)for(let q=0;q<P.meter;q++){if(q===0||(P.meter===4&&q===2))kick(t+q*beat,.6);else snare(t+q*beat,.18);hat(t+(q+.5)*beat,.06);}
   if(b.ev)b.ev.forEach(e=>{if(IU.voice)leadNote(e.m+so.capo,t+e.s*sl,Math.max(.1,e.d*sl*.95));
    impAt(t+e.s*sl,run,()=>{document.querySelectorAll('.isy.now').forEach(x=>x.classList.remove('now'));const el=document.querySelector(`.isy[data-e="${b.part}-${b.line}-${e.j}"]`);if(el)el.classList.add('now');});});
@@ -1784,74 +1882,87 @@ function impBtns(){$('iPlay').textContent=IP.on&&IP.sec==='all'?'■ Detener':'�
  document.querySelectorAll('#iSecs [data-a=play]').forEach(b=>b.textContent=IP.on&&IP.sec===b.dataset.k?'■ Detener':'▶ En bucle');}
 
 /* ---------- vista ---------- */
-function impFb(c){const so=SONG,k=so.capo,nm=so.mode==='major'?'Pentatónica mayor':'Pentatónica menor',r=md(so.key+k);
+function impFb(c){const so=SONG,k=so.capo,fl=isFlam(so),nm=fl?'Frigia dominante (andaluza)':so.mode==='major'?'Pentatónica mayor':MOODS[so.mood].g?'Blues':'Pentatónica menor',r=md(so.key+k+(fl?7:0));
  $('iFb').innerHTML=fretboardSVG({root:r,scale:SCALES[nm],chord:c.pcs.map(p=>md(p+k)),labels:'note',capo:k,win:null,flat:iFlat(so,k)});
  $('iNow').innerHTML=`Suena <b>${iSound(so,c)}</b> · escala <b>${nn(r,iFlat(so,k))} ${nm.toLowerCase()}</b>`;}
 const humOf=(o,j,n)=>j===n-1?'oh':o.st?'na':'ra';
 function lineHTML(so,k,sec,i,t,nl){const ev=sing(so,sec,i,t,nl),G=gridOf(so.pat).G,cs=[0,1].map(b=>iChord(so,so.secs[sec].items[(i%2)*2+b]));let seen=-1;
- const h=ev.map((e,j)=>{const b=Math.floor(e.s/G);let ch='';if(b!==seen){ch=(b===1&&seen===-1?cs[0].name+' ':'')+cs[b].name;seen=b;}
+ const h=ev.map((e,j)=>{const b=Math.floor(e.o/G);let ch='';if(b!==seen){ch=(b===1&&seen===-1?cs[0].name+' ':'')+cs[b].name;seen=b;}
   if(j===ev.length-1&&seen===0)ch+=(ch?' ':'')+'→'+cs[1].name;
   return `${j&&(e.sp||IU.hum)?'</span><span class="iw">':''}<span class="isy${e.st?' st':''}" data-e="${k}-${i}-${j}"><i>${ch}</i><span>${esc(IU.hum?humOf(e,j,ev.length):e.t)}</span>${IU.notes?`<small>${nn(e.m+so.capo,iFlat(so,so.capo))}</small>`:''}</span>`;}).join('');
  return `<div class="iln" data-l="${k}-${i}"><button class="tx" data-a="edit" data-k="${k}" data-i="${i}" title="Tocar para escribir tu verso"><span class="iw">${h}</span></button><span class="ct">${metric(silabas(t))} síl.</span></div>`;}
+function capoTip(so){const q=nn(so.key,iFlat(so))+(so.mode==='minor'?'m':''),z=nn(so.key+so.capo,iFlat(so,so.capo))+(so.mode==='minor'?'m':''),f=isFlam(so)?` Posición flamenca ${so.key===9?'por arriba (reposo en E)':'por medio (reposo en A)'}.`:'';
+ return (so.capo?`<b>Capo ${so.capo}:</b> tocas en ${q} y suena en ${z}. Conservas las cuerdas al aire y los ligados.`:'<b>Sin capo:</b> todo el cuerpo grave de la guitarra, lo mejor para riffs en la 6ª al aire.')+f;}
 function renderImpro(){const so=SONG;if(!so)return;const m=MOODS[so.mood],k=so.capo;
  $('iMoods').innerHTML=Object.entries(MOODS).map(([id,x])=>`<button data-m="${id}" class="${id===IU.mood?'on':''}" aria-pressed="${id===IU.mood}"><b>${x.n}</b><span>${x.d}</span></button>`).join('');
- const ks=MOODS[IU.mood];fillSel($('iKey'),[['auto','Elegir por mí'],...ks.keys.map(q=>[q,nn(q)+(ks.mode==='minor'?'m':'')])],IU.key);
- $('iTheme').value=IU.theme;$('iCapo').value=k;$('iVoz').value=IU.voz;$('iSurp').value=IU.surp;if(document.activeElement!==$('iHook'))$('iHook').value=IU.hook;
+ const ks=MOODS[IU.mood];fillSel($('iCapo'),[['auto',IU.capo==='auto'?`Auto (${k?'traste '+k:'sin capo'})`:'Elegir por mí'],...[...Array(8)].map((_,i)=>[i,i?'Traste '+i:'Sin capo'])],IU.capo==='auto'?'auto':k);fillSel($('iKey'),[['auto','Elegir por mí'],...ks.keys.map(q=>[q,nn(q)+(ks.mode==='minor'?'m':'')])],IU.key);
+ $('iTheme').value=IU.theme;$('iVoz').value=IU.voz;$('iSurp').value=IU.surp;if(document.activeElement!==$('iHook'))$('iHook').value=IU.hook;
  $('iBpm').value=so.bpm;$('iBpmV').textContent=so.bpm;$('iUndo').disabled=!IHIST.length;
- [['iHum','hum'],['iVoice','voice'],['iPerc','perc'],['iNotes','notes']].forEach(([a,b])=>{$(a).classList.toggle('on',IU[b]);$(a).setAttribute('aria-pressed',IU[b]);});
- const md2=so.mode==='major'?' mayor':' menor';$('iMeta').textContent=`${m.n} · formas de ${nn(so.key,iFlat(so))}${md2}${k?`, capo ${k}: suena en ${nn(so.key+k,iFlat(so,k))}${md2}`:''} · ritmo ${PATTERNS[so.pat].n} · riff, estrofa, coro, estrofa, coro, puente, coro`;
+ [['iHum','hum'],['iVoice','voice'],['iPerc','perc'],['iNotes','notes'],['iG2','g2'],['iHit','hit']].forEach(([a,b])=>{$(a).classList.toggle('on',IU[b]);$(a).setAttribute('aria-pressed',IU[b]);});
+ const md2=so.mode==='major'?' mayor':' menor';$('iMeta').textContent=`${m.n} · formas de ${nn(so.key,iFlat(so))}${md2}${k?`, capo ${k}: suena en ${nn(so.key+k,iFlat(so,k))}${md2}`:''} · ritmo ${PATTERNS[so.pat].n} · ${so.hit?'riff corto, estrofa, precoro, coro, poscoro, estrofa, precoro, coro, poscoro, puente, coro, poscoro':'riff, estrofa, coro, estrofa, coro, puente, coro'}`;
+ const c2=IU.g2?g2Capo(so):null;$('iCapoTip').innerHTML=capoTip(so)+(IU.g2?(c2!=null?` <b>Guitarra 2:</b> capo ${c2}, arpegio con sus propias formas (las ves en cada sección).`:' No hay una segunda posición cómoda para este tono: cambia el capo.'):'');
  $('iRiffN').textContent=RIFFS[so.riff.t][0];$('iRiffWhy').textContent=RIFFS[so.riff.t][1];$('iRiffT').value=IU.riffT;
  $('iTab').innerHTML=so.riff.bars.map((b,i)=>`<div data-b="${i}"><b>${iChord(so,so.secs[b.sec].items[b.ci]).name}</b><pre>${tabBar(so,b)}</pre></div>`).join('');
- $('iSecs').innerHTML=PARTS.map(([p,n,sec])=>{const L=so.lyr[p];return `<div class="card" style="margin-top:16px"><h3>${n}</h3>
-  <div class="row"><button class="sm" data-a="play" data-k="${p}">▶ En bucle</button>${p==='v2'?'':`<button class="sm" data-a="harm" data-k="${p}">↻ Acordes</button><button class="sm" data-a="mel" data-k="${p}">↻ Melodía</button>`}<button class="sm" data-a="lyr" data-k="${p}">↻ Letra</button></div>
-  ${p==='v2'?'<p class="small muted">Mismos acordes y melodía que la estrofa 1, con otra letra.</p>':`<div class="chips cs wd">${so.secs[sec].items.map((it,i)=>{const c=iChord(so,it);return `<button class="chip" data-a="chord" data-k="${p}" data-i="${i}"><div class="nm">${c.name}</div><div class="rn"><span class="fn f${c.fn}">${it.id}</span></div>${k?`<div class="sh">suena ${iSound(so,c)}</div>`:''}<div class="md">${chordSVG(c.fr,c.root,74)}</div></button>`;}).join('')}</div>`}
+ $('iLab').innerHTML=LAB.map((x,i)=>{const on=x.t?so.riff.t===x.t:x.act==='g2'?IU.g2:ids(so.secs.Coro.items).join()===ids(so.secs.Estrofa.items).join();
+  return `<div class="idea"><b>${x.s}</b> <span class="muted small">${x.a}</span><p>${x.q} <a href="${x.u}">Fuente</a></p><button class="sm${on?' on':''}" data-i="${i}">${x.t?'Riff con esta idea':x.act==='g2'?'Sumar guitarra con capo alto':'Un solo bucle de acordes'}</button></div>`;}).join('');
+ $('iSecs').innerHTML=partsOf(so).map(([p,n,sec])=>{const L=so.lyr[p];return `<div class="card" style="margin-top:16px"><h3>${n}</h3>
+  <div class="row"><button class="sm" data-a="play" data-k="${p}">▶ En bucle</button>${p==='v2'||p==='post'?'':`<button class="sm" data-a="harm" data-k="${p}">↻ Acordes</button><button class="sm" data-a="mel" data-k="${p}">↻ Melodía</button>`}<button class="sm" data-a="lyr" data-k="${p}">↻ Letra</button></div>
+  ${p==='v2'?'<p class="small muted">Mismos acordes y melodía que la estrofa 1, con otra letra.</p>':p==='post'?'<p class="small muted">El gancho sin palabras sobre los acordes del coro: lo que la gente tararea.</p>':`<div class="chips cs wd">${so.secs[sec].items.map((it,i)=>{const c=iChord(so,it);return `<button class="chip" data-a="chord" data-k="${p}" data-i="${i}"><div class="nm">${c.name}</div><div class="rn"><span class="fn f${isFlam(so)&&it.id==='V'?'T':c.fn}">${isFlam(so)&&FDEG[it.id]||it.id}</span></div>${k?`<div class="sh">suena ${iSound(so,c)}</div>`:''}<div class="md">${chordSVG(c.fr,c.root,74)}</div></button>`;}).join('')}</div>${c2!=null?`<div class="small muted">Guitarra 2 · capo ${c2}</div><div class="chips cs wd">${so.secs[sec].items.map((it,i)=>{const v=g2Chord(so,iChord(so,it),c2);return `<button class="chip" data-a="chord2" data-k="${p}" data-i="${i}"><div class="nm">${v.name}</div><div class="md">${chordSVG(v.fr,v.root,74)}</div></button>`;}).join('')}</div>`:''}`}
   ${L.map((t,i)=>lineHTML(so,p,sec,i,t,L.length)).join('')}</div>`;}).join('');
  $('iCheck').innerHTML=checks(so).map(c=>`<div class="tag"><span style="color:${c[0]?'var(--ok)':'var(--acc)'}">${c[0]?'✓':'⚠'}</span> ${c[1]}</div>`).join('');
  impFb(iChord(so,so.secs.Estrofa.items[0]));impBtns();}
 /* Se mide sobre el resultado real, también después de tus cambios */
 function checks(so){const g=gridOf(so.pat),out=[];let st=0,sb=0,dn=0,dc=0,br=0,ln=0,lp=0,ok=0;const mx={},all=[];
- PARTS.forEach(([p,,sec])=>{const L=so.lyr[p];L.forEach((t,i)=>{const ev=sing(so,sec,i,t,L.length);ln++;const e=ev[ev.length-1];if(e&&e.s+e.d<=2*g.G-1)br++;
-  ev.forEach((n,j)=>{if(n.st){st++;if(strength(n.s,g)>0)sb++;}if(strength(n.s,g)>=2){dn++;if(iChord(so,so.secs[sec].items[(i%2)*2+Math.floor(n.s/g.G)]).pcs.includes(md(n.m)))dc++;}
+ partsOf(so).forEach(([p,,sec])=>{const L=so.lyr[p];L.forEach((t,i)=>{const ev=sing(so,sec,i,t,L.length);ln++;const e=ev[ev.length-1];if(e&&e.s+e.d<=2*g.G-1)br++;
+  ev.forEach((n,j)=>{if(n.st){st++;if(strength(n.o,g)>0)sb++;}if(strength(n.o,g)>=2){dn++;if(iChord(so,so.secs[sec].items[(i%2)*2+Math.floor(n.o/g.G)]).pcs.includes(md(n.m)))dc++;}
    if(j&&j<ev.length-1){const a=n.m-ev[j-1].m,b=ev[j+1].m-n.m;if(Math.abs(a)>=6){lp++;if(a*b<=0&&Math.abs(b)<=4)ok++;}}mx[sec]=Math.max(mx[sec]||0,n.m);});});});
  const pc=(a,b)=>b?Math.round(a*100/b):100;
- out.push([pc(sb,st)>=75,`${pc(sb,st)}% de las sílabas acentuadas caen en un pulso del compás.`]);
+ out.push([pc(sb,st)>=75,`${pc(sb,st)}% de las sílabas acentuadas caen en un pulso del compás${so.secs.Coro.syn?' o lo anticipan media':''}.`]);
  out.push([pc(dc,dn)>=90,`${pc(dc,dn)}% de los tiempos fuertes cantan una nota del acorde.`]);
  const df=mx.Coro-mx.Estrofa;out.push([df>0,df>0?`El coro sube ${df} semitono${df>1?'s':''} por encima de la estrofa.`:'El coro no sube sobre la estrofa: prueba otra melodía en el coro.']);
  out.push([br===ln,br===ln?'Cada verso deja aire al final para respirar.':`${ln-br} verso(s) sin aire al final: quítales sílabas.`]);
  if(lp)out.push([ok===lp,`${ok} de ${lp} saltos grandes se compensan volviendo.`]);
  [['v1','Estrofa 1'],['v2','Estrofa 2'],['c','Coro']].forEach(([k,n])=>{const L=so.lyr[k],a=rima(L[1]),b=rima(L[3]);out.push([a===b,a===b?`${n}: riman los versos 2 y 4 (${a.split('').join('-')}).`:`${n}: los versos 2 y 4 no riman (${a.split('').join('-')} / ${b.split('').join('-')}). Vale si buscas tensión.`]);});
  const a=ids(so.secs.Estrofa.items),b=ids(so.secs.Coro.items);out.push([a[0]!==b[0],a[0]!==b[0]?'El coro arranca en otro acorde que la estrofa.':'Coro y estrofa arrancan en el mismo acorde: el contraste queda en la melodía.']);
- const all2=['Estrofa','Coro','Puente'].flatMap(s=>so.secs[s].items),ba=[...new Set(all2.map(i=>iChord(so,i)).filter(c=>isBarre(c.fr)).map(c=>c.name))];out.push([!ba.length,ba.length?`Con cejilla: ${ba.join(', ')}.`:'Todo se toca con formas abiertas, sin cejilla.']);
+ const top=mx.Coro+so.capo,hi=vRange(so)[1]+(so.vcap||0);out.push([top<=hi,top<=hi?`Con este capo la nota más alta es ${midiName(top,iFlat(so,so.capo))}, dentro de la zona de tu voz.`:`Con este capo el coro llega a ${midiName(top,iFlat(so,so.capo))} y se sale de la zona de tu voz: baja el capo ${top-hi} traste(s) o pulsa ↻ Melodía.`]);
+ if(so.hit){const F=fullOf(so),sq=F.slice(0,F.indexOf('c')).reduce((x,k)=>x+partBars(so,k).length,0)*g.meter*60/so.bpm,hk=so.lyr.c.filter(t=>t===so.lyr.c[0]).length*F.filter(k=>k==='c').length;
+  out.push([sq<=50,`El coro entra a los ${Math.round(sq)} segundos.`]);out.push([hk>=4,`La frase gancho suena ${hk} veces.`]);}
+ const all2=secsOf(so).flatMap(s=>so.secs[s].items),ba=[...new Set(all2.map(i=>iChord(so,i)).filter(c=>isBarre(c.fr)).map(c=>c.name))];out.push([!ba.length,ba.length?`Con cejilla: ${ba.join(', ')}.`:'Todo se toca con formas abiertas, sin cejilla.']);
  return out;}
-function songText(so,tab){const out=[];PARTS.concat([['c','Coro final','Coro']]).forEach(([p,n,sec])=>{out.push(`{${n}}`);const L=so.lyr[p];
+function songText(so,tab){const out=[];partsOf(so).concat([['c','Coro final','Coro']]).forEach(([p,n,sec])=>{out.push(`{${n}}`);const L=so.lyr[p];
   L.forEach((t,i)=>{const ev=sing(so,sec,i,t,L.length),G=gridOf(so.pat).G,c=[0,1].map(b=>iChord(so,so.secs[sec].items[(i%2)*2+b]));let words=t.split(/\s+/),wi=-1,at=[0,-1];
-   const cum=[];ev.forEach(e=>{const w=(e.sp||wi<0?1:0)+(e.t.split('‿').length-1);wi+=w;cum.push(wi);});const j=ev.findIndex(e=>e.s>=G);if(j>=0)at[1]=cum[j];
+   const cum=[];ev.forEach(e=>{const w=(e.sp||wi<0?1:0)+(e.t.split('‿').length-1);wi+=w;cum.push(wi);});const j=ev.findIndex(e=>e.o>=G);if(j>=0)at[1]=cum[j];
    out.push(words.map((w,x)=>(x===0?`[${c[0].name}]`:'')+(x===at[1]&&x>0?`[${c[1].name}]`:'')+w).join(' ')+(at[1]<=0?` [${c[1].name}]`:''));});out.push('');});
- let s=out.join('\n').trim();if(tab)s=`${$('iName').value.trim()||so.lyr.c[0]}\n${MOODS[so.mood].n} · ${so.bpm} BPM · formas de ${nn(so.key,iFlat(so))}${so.mode==='minor'?'m':''}${so.capo?` · capo ${so.capo}`:''}\n\nRiff de entrada (${RIFFS[so.riff.t][0]})\n`+so.riff.bars.map(b=>iChord(so,so.secs[b.sec].items[b.ci]).name+'\n'+tabBar(so,b)).join('\n\n')+'\n\n'+s;return s;}
+ let s=out.join('\n').trim();if(tab)s=`${$('iName').value.trim()||so.lyr.c[0]}\n${MOODS[so.mood].n} · ${so.bpm} BPM · formas de ${nn(so.key,iFlat(so))}${so.mode==='minor'?'m':''}${so.capo?` · capo ${so.capo}`:''}${IU.g2&&g2Capo(so)!=null?`\nGuitarra 2, capo ${g2Capo(so)}: `+secsOf(so).map(q=>q+' '+so.secs[q].items.map(i=>g2Chord(so,iChord(so,i),g2Capo(so)).name).join(' ')).join(' | '):''}\n\nRiff de entrada (${RIFFS[so.riff.t][0]})\n`+so.riff.bars.map(b=>iChord(so,so.secs[b.sec].items[b.ci]).name+'\n'+tabBar(so,b)).join('\n\n')+'\n\n'+s;return s;}
 
 /* ---------- controles ---------- */
-fillSel($('iTheme'),Object.entries(LYR).map(([k,v])=>[k,v.n]));fillSel($('iCapo'),[...Array(8)].map((_,i)=>[i,i?'Traste '+i:'Sin capo']),0);
+fillSel($('iTheme'),Object.entries(LYR).map(([k,v])=>[k,v.n]));
 fillSel($('iRiffT'),[['auto','Tipo: sorpréndeme'],...Object.entries(RIFFS).map(([k,v])=>[k,v[0]])]);
 if(rMin!=null&&rMax-rMin>=16)$('iVoz').insertAdjacentHTML('beforeend','<option value="mia">Mi rango medido</option>');
 function iCreate(){impStop();iPush();SONG=newSong();renderImpro();iStore();}
 $('iNew').onclick=()=>{iCreate();toast('Canción nueva');};
-$('iMoods').onclick=e=>{const b=e.target.closest('button');if(!b)return;IU.mood=b.dataset.m;IU.key='auto';iCreate();};
+$('iMoods').onclick=e=>{const b=e.target.closest('button');if(!b)return;IU.mood=b.dataset.m;IU.key='auto';if(MOODS[IU.mood].th)IU.theme=MOODS[IU.mood].th;iCreate();};
 $('iUndo').onclick=()=>{if(!IHIST.length)return;impStop();SONG=JSON.parse(IHIST.pop());Object.assign(IU,{mood:SONG.mood,theme:SONG.theme,voz:SONG.voz});renderImpro();iStore();};
 $('iTheme').onchange=e=>{IU.theme=e.target.value;iChange(so=>{so.theme=IU.theme;genLyr(so);if(so.riff.t==='gancho')genRiff(so,'gancho');});};
 $('iKey').onchange=e=>{IU.key=e.target.value;iCreate();};
-$('iCapo').onchange=e=>iChange(so=>{so.capo=+e.target.value;});
-$('iVoz').onchange=e=>{IU.voz=e.target.value;iChange(so=>{so.voz=IU.voz;['Estrofa','Coro','Puente'].forEach(s=>genMel(so,s));if(so.riff.t==='gancho')genRiff(so,'gancho');});};
+$('iCapo').onchange=e=>{const v=e.target.value;IU.capo=v;iChange(so=>{so.capo=v==='auto'?rnd((MOODS[so.mood].capo||[2,3,4]).filter(c=>c!==so.capo)):+v;});};
+$('iVoz').onchange=e=>{IU.voz=e.target.value;iChange(so=>{so.voz=IU.voz;so.vcap=so.capo;secsOf(so).forEach(s=>genMel(so,s));if(so.riff.t==='gancho')genRiff(so,'gancho');});};
 $('iSurp').onchange=e=>{IU.surp=+e.target.value;iStore();toast('Se aplica en la próxima canción o en ↻ Acordes');};
 $('iHook').oninput=e=>{IU.hook=e.target.value;iStore();};
 $('iHook').onchange=()=>{const h=IU.hook.trim();if(!SONG||h===SONG.hook)return;iChange(so=>{so.hook=h;if(h){so.lyr.c[0]=so.lyr.c[2]=h;}else genLyr(so,'c');if(so.riff.t==='gancho')genRiff(so,'gancho');});};
 $('iHook').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
-[['iHum','hum'],['iVoice','voice'],['iPerc','perc'],['iNotes','notes']].forEach(([a,b])=>$(a).onclick=()=>{IU[b]=!IU[b];if(b==='hum'||b==='notes')renderImpro();else{$(a).classList.toggle('on',IU[b]);$(a).setAttribute('aria-pressed',IU[b]);}iStore();});
+[['iHum','hum'],['iVoice','voice'],['iPerc','perc'],['iNotes','notes'],['iG2','g2'],['iHit','hit']].forEach(([a,b])=>$(a).onclick=()=>{IU[b]=!IU[b];if(b==='hit'){iCreate();toast(IU.hit?'Modo hit: precoro, poscoro y coro temprano':'Modo libre: estrofa, coro y puente');}else if(b==='hum'||b==='notes'||b==='g2'){renderImpro();}else{$(a).classList.toggle('on',IU[b]);$(a).setAttribute('aria-pressed',IU[b]);}iStore();});
 $('iBpm').oninput=e=>{SONG.bpm=+e.target.value;$('iBpmV').textContent=SONG.bpm;iStore();};
 $('iPlay').onclick=()=>impPlay('all');$('iRiffPlay').onclick=()=>impPlay('riff');
 $('iRiffT').onchange=e=>{IU.riffT=e.target.value;iChange(so=>genRiff(so,IU.riffT));};$('iRiffNew').onclick=()=>iChange(so=>genRiff(so,IU.riffT));
+$('iLab').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=LAB[+b.dataset.i];
+ if(x.t){IU.riffT=x.t;iChange(so=>genRiff(so,x.t));impPlay('riff');}
+ else if(x.act==='g2'){IU.g2=true;iStore();renderImpro();if(g2Capo(SONG)==null)toast('Sin segunda posición cómoda: cambia el capo');else impPlay('c');}
+ else iChange(so=>{const it=so.secs.Estrofa.items;secsOf(so).forEach(q=>{if(q==='Estrofa'||q==='Puente')return;so.secs[q].items=it.map(i=>({...i}));genMel(so,q);});if(so.riff.t==='gancho')genRiff(so,'gancho');});};
 $('iSecs').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.k,sec=PKEY[k][2],a=b.dataset.a,i=+b.dataset.i;
  if(a==='play')impPlay(k);
  else if(a==='chord'){const c=iChord(SONG,SONG.secs[sec].items[i]);showChord({root:c.root+SONG.capo,type:c.type,fr:c.fr,capo:SONG.capo});}
+ else if(a==='chord2'){const cp=g2Capo(SONG),v=g2Chord(SONG,iChord(SONG,SONG.secs[sec].items[i]),cp);showChord({root:v.root+cp,type:v.type,fr:v.fr,capo:cp});}
  else if(a==='harm')iChange(so=>{so.surp=IU.surp;genHarm(so,sec);genMel(so,sec);if(sec==='Estrofa'||so.riff.t==='gancho')genRiff(so,so.riff.t);});
  else if(a==='mel')iChange(so=>{genMel(so,sec);if(sec==='Coro'&&so.riff.t==='gancho')genRiff(so,'gancho');});
  else if(a==='lyr')iChange(so=>{genLyr(so,k);if(k==='c'&&so.riff.t==='gancho')genRiff(so,'gancho');});
@@ -1867,7 +1978,7 @@ $('iList').onchange=e=>{const n=e.target.value,d=impros()[n];if(!d)return;impSto
 $('iDel').onclick=()=>{const n=$('iList').value;if(!n){toast('Elige una canción de la lista');return;}const L=impros();delete L[n];try{localStorage.setItem('infa_impros',JSON.stringify(L));}catch(e){}renderImpros();toast('Borrada de la lista: '+n);};
 $('iCopy').onclick=()=>{const t=$('iTxt');t.value=songText(SONG,true);const man=()=>{t.style.display='block';t.select();toast('Selecciona el texto y cópialo');};try{navigator.clipboard.writeText(t.value).then(()=>toast('Copiado'),man);}catch(e){man();}};
 $('iToSongs').onclick=()=>{impStop();const t=$('iName').value.trim()||SONG.lyr.c[0];SG2.txt=songText(SONG);SG2.tr=SONG.capo;SG2.capo=SONG.capo;$('sCapo').value=SONG.capo;$('sName').value=t;$('sText').value=SG2.txt;$('songTitle').textContent=t;renderSong();document.querySelector('#nav button[data-t="canciones"]').click();};
-function initImpro(){try{const d=JSON.parse(localStorage.getItem('infa_impro')||'null');if(d&&d.song&&d.song.v===1&&LYR[d.song.theme]&&MOODS[d.song.mood]){Object.assign(IU,d.ui);SONG=d.song;}}catch(e){}
+function initImpro(){if(innerWidth<700)$('iLabBox').open=false;try{const d=JSON.parse(localStorage.getItem('infa_impro')||'null');if(d&&d.song&&d.song.v===1&&LYR[d.song.theme]&&MOODS[d.song.mood]){Object.assign(IU,d.ui);SONG=d.song;}}catch(e){}
  if(!SONG)SONG=newSong();renderImpros();try{renderImpro();}catch(e){SONG=newSong();renderImpro();}document.body.classList.add('imp');}
 
 /* ===================== NAV / INIT ===================== */
