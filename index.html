@@ -133,6 +133,13 @@ details summary{cursor:pointer;margin:4px 0}
 .ch small{font-size:11px;color:var(--mute);font-weight:400}
 .seg.bc{min-width:78px;border-left:2px solid var(--line);padding-left:8px;margin-bottom:4px}.seg.bc .ch{font-size:18px}
 kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12px}
+#lyView{max-height:62vh;overflow:auto;position:relative;margin-top:8px}
+.lyL{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end;padding:6px 8px;border-radius:9px;border-left:3px solid transparent}
+.lyL.now{background:var(--panel2);border-left-color:var(--acc)}
+.lyL .tx{font-size:18px;line-height:1.3}.lyL .seg .ch{cursor:default}.lyL .wd{display:inline-block;white-space:nowrap}.lyL .ch.z{width:0;padding:0;white-space:nowrap}
+.lyL .ly.on{color:var(--acc);text-shadow:0 0 14px rgba(245,165,36,.45)}
+.lyL .ct{font-size:12px;color:var(--mute);white-space:nowrap}.lyL .ct.w{color:#ff8a63}
+.lyS{color:var(--mute);font-weight:700;margin:12px 0 2px 8px}
 </style>
 </head>
 <body>
@@ -249,6 +256,34 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padd
       <label>Sonido</label><select id="lead"><option value="voz">Voz guía</option><option value="gtr">Guitarra</option></select>
     </div>
     <div class="mel" id="melView"><div class="muted" style="border:0;background:none">El motor arma un motivo con pregunta-respuesta: notas del acorde en tiempos fuertes, pasos de escala en los débiles. Cántala, tócala o cámbiala.</div></div>
+  </div>
+
+  <div class="card" style="margin-top:16px" id="lyCard">
+    <h3>Letra con tus palabras <em>tú das las palabras, el ritmo pone la métrica</em></h3>
+    <div class="row">
+      <input type="text" id="lyWords" autocapitalize="off" autocomplete="off" placeholder="broma, jugar, Ximena" aria-label="Tus palabras, separadas por comas" style="flex:1;min-width:220px">
+      <button class="pri" id="lyGo">Armar letra</button>
+    </div>
+    <div class="row" id="lyChips" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:10px">
+      <label>Tono <select id="lyTone"><option value="j">Juguetón</option><option value="r">Romántico</option><option value="n">Nostálgico</option><option value="s">De lucha</option></select></label>
+      <label>Forma <select id="lyForm"><option value="E">Una estrofa</option><option value="EC">Estrofa + coro</option><option value="ECEC">Estrofa, coro, estrofa, coro</option></select></label>
+      <label>Rima <select id="lyRhyme"><option value="AABB">En parejas (AABB)</option><option value="ABAB">Cruzada (ABAB)</option><option value="ABCB">Copla (ABCB)</option></select></label>
+      <label>Versos <select id="lyLen"><option value="-2">Cortos</option><option value="0">Medios</option><option value="2">Largos</option></select></label>
+    </div>
+    <div class="small muted" id="lyInfo" style="margin-top:8px"></div>
+    <div id="lyView"></div>
+    <div class="row" id="lyActs" style="margin-top:10px">
+      <button class="pri" id="lyPlay">▶ Cantar con el ritmo</button>
+      <button id="lyVoice">Voz guía</button>
+      <button id="lyMel">Otra melodía</button>
+      <button id="lySong">Pasar a Canciones</button>
+      <button id="lyAI">Copiar pedido para Claude</button>
+    </div>
+    <details id="lyEd" style="margin-top:10px"><summary>Escribir o pegar mi propia letra</summary>
+      <p class="small muted" style="margin:4px 0 8px">Un verso por línea. Se acomoda solo a los acordes y al ritmo mientras escribes. Las secciones van entre llaves: <code>{Coro}</code>.</p>
+      <textarea id="lyText" style="min-height:170px" aria-label="Letra"></textarea>
+    </details>
   </div>
 
   <div class="card" style="margin-top:16px">
@@ -789,14 +824,16 @@ function updStop(){const on=SQ.on||(typeof SG!=='undefined'&&SG.on);$('gStop').c
 function stopAll(){stopPlay();if(typeof SG!=='undefined'&&SG.on)stopSing();killAudio();updStop();}
 function startPlay(){if(!S.prog.length){toast('Agrega acordes primero');return;}ac();
  if(S.melOn&&(!S.melody||S.melody.length!==S.prog.length))S.melody=genMelody();
- Object.assign(SQ,{on:true,next:ctx.currentTime+.08,step:0,chord:0,bar:0});SQ.timer=setInterval(tick,25);tick();$('play').textContent='■ Detener';$('play').classList.remove('pri');updStop();}
-function stopPlay(){const was=SQ.on;SQ.on=false;clearInterval(SQ.timer);if(was)killAudio();COVERPLAY=false;document.querySelectorAll('#songView .ch.now').forEach(c=>c.classList.remove('now'));updStop();$('play').textContent='▶ Tocar';$('play').classList.add('pri');document.querySelectorAll('.chip.now').forEach(c=>c.classList.remove('now'));}
+ const lead=LYPLAY?PATTERNS[S.pattern].meter:0,cb=60/S.bpm;for(let i=0;i<lead;i++)click(ctx.currentTime+.08+i*cb,i===0);/* un compás de entrada para cantar */
+ Object.assign(SQ,{on:true,next:ctx.currentTime+.08+lead*cb,step:0,chord:0,bar:0,gb:0,run:(SQ.run||0)+1});SQ.timer=setInterval(tick,25);tick();$('play').textContent='■ Detener';$('play').classList.remove('pri');updStop();}
+function stopPlay(){const was=SQ.on;SQ.on=false;clearInterval(SQ.timer);if(was)killAudio();COVERPLAY=false;lyStop();document.querySelectorAll('#songView .ch.now').forEach(c=>c.classList.remove('now'));updStop();$('play').textContent='▶ Tocar';$('play').classList.add('pri');document.querySelectorAll('.chip.now').forEach(c=>c.classList.remove('now'));}
 function tick(){const P=PATTERNS[S.pattern];const sd=60/S.bpm/P.sub;
  while(SQ.next<ctx.currentTime+.13){if(SQ.chord>=S.prog.length)SQ.chord=0;schedStep(P,SQ.next,sd);SQ.next+=sd;SQ.step++;
-  if(SQ.step>=P.steps.length){SQ.step=0;SQ.bar++;if(SQ.bar>=S.bpc){SQ.bar=0;SQ.chord=(SQ.chord+1)%S.prog.length;}}}}
+  if(SQ.step>=P.steps.length){SQ.step=0;SQ.bar++;SQ.gb++;if(SQ.bar>=S.bpc){SQ.bar=0;SQ.chord=(SQ.chord+1)%S.prog.length;}}}}
 function schedStep(P,t,sd){const it=S.prog[SQ.chord];if(!it)return;const fr=frOf(it);
+ if(SQ.step===0)lyBar(t);
  if(SQ.step===0&&SQ.bar===0){const ci=SQ.chord;uiAt(t,()=>setNow(ci));
-  if(S.melOn&&S.melody&&S.melody[ci]){const bs=60/S.bpm;S.melody[ci].forEach(e=>leadNote(e.m,t+e.on*bs,Math.max(.12,e.d*bs*.95)));}}
+  if(!LYPLAY&&S.melOn&&S.melody&&S.melody[ci]){const bs=60/S.bpm;S.melody[ci].forEach(e=>leadNote(e.m,t+e.on*bs,Math.max(.12,e.d*bs*.95)));}}
  if(S.guitar)playStep(P.steps[SQ.step],fr,t,sd);
  const beatStep=SQ.step%P.sub===0,beat=Math.floor(SQ.step/P.sub);
  if(S.drums){if(beatStep&&(beat===0||(P.meter===4&&beat===2)))kick(t);
@@ -899,7 +936,7 @@ function renderFbJam(ci){const it=S.prog[ci];const c=it?chordOf(it):null;const s
  $('jFb').innerHTML=fretboardSVG({root:sc.root,scale:SCALES[sc.name],chord:c?chordPcs(c.root,c.type):null,labels:S.jLab,capo:S.capo,win,flat:keyFlat()});
  $('jNow').innerHTML=c?`Suena <b>${c.name}</b> · aterriza en <b>${chordPcs(c.root,c.type).map(p=>nn(p,c.flat)).join(' ')}</b> · escala: <b>${nn(sc.root,keyFlat())} ${sc.name}</b>`:`Escala: <b>${nn(sc.root,keyFlat())} ${sc.name}</b>`;}
 function setNow(ci){NOWI=ci;NOW_HOOKS.forEach(f=>f(ci));document.querySelectorAll('.chip').forEach(ch=>ch.classList.toggle('now',+ch.dataset.i===ci));renderCur(ci);renderFbJam(ci);}
-function renderJam(){renderGlobal();renderChips();renderNext();renderCur();renderFbJam(S.sel>=0?S.sel:(S.prog.length?0:-1));
+function renderJam(){lyRefresh();renderGlobal();renderChips();renderNext();renderCur();renderFbJam(S.sel>=0?S.sel:(S.prog.length?0:-1));
  $('surpV').textContent=S.surprise<.25?'segura':S.surprise<.6?'equilibrada':'arriesgada';
  if(S.melody)renderMel();else $('melView').innerHTML='<div class="muted" style="border:0;background:none">El motor arma un motivo con pregunta-respuesta: notas del acorde en tiempos fuertes, pasos de escala en los débiles. Cántala, tócala o cámbiala.</div>';}
 
@@ -940,14 +977,14 @@ fillSel($('jScale'),[['auto','Automática (pentatónica)'],...Object.keys(SCALES
 $('gen4').onclick=()=>generate(4);$('gen8').onclick=()=>generate(8);$('clr').onclick=()=>{stopPlay();S.prog=[];S.sel=-1;S.melody=null;renderJam();save();};
 $('surp').oninput=e=>{S.surprise=+e.target.value;renderJam();save();};
 $('play').onclick=()=>SQ.on?stopPlay():startPlay();
-$('bpm').oninput=e=>{S.bpm=+e.target.value;$('bpmV').textContent=S.bpm;save();};
+$('bpm').oninput=e=>{S.bpm=+e.target.value;$('bpmV').textContent=S.bpm;lyRender();save();};$('bpm').onchange=()=>lyRefresh();
 $('pat').onchange=e=>{S.pattern=e.target.value;S.melody=null;renderJam();save();if(SQ.on){SQ.step=0;}};
 $('bpc').onchange=e=>{S.bpc=+e.target.value;S.melody=null;renderJam();save();};
 $('drums').onclick=()=>{S.drums=!S.drums;syncControls();save();};$('clickB').onclick=()=>{S.click=!S.click;syncControls();save();};
 $('guitB').onclick=()=>{S.guitar=!S.guitar;syncControls();save();};
 $('melGen').onclick=()=>{if(!S.prog.length){toast('Primero una progresión');return;}S.melody=genMelody();renderMel();if(!S.melOn){S.melOn=true;syncControls();}if(!SQ.on)startPlay();};
 $('melOn').onclick=()=>{S.melOn=!S.melOn;if(S.melOn&&!S.melody&&S.prog.length){S.melody=genMelody();renderMel();}syncControls();};
-$('vrange').onchange=e=>{S.vrange=e.target.value;if(S.melody){S.melody=genMelody();renderMel();}save();};
+$('vrange').onchange=e=>{S.vrange=e.target.value;if(S.melody){S.melody=genMelody();renderMel();}lyRefresh();save();};
 $('lead').onchange=e=>{S.lead=e.target.value;save();};
 $('jScale').onchange=e=>{S.jScale=e.target.value;S.jBox='all';renderFbJam(SQ.on?NOWI:Math.max(0,S.sel));save();};
 $('jOver').onchange=e=>{S.jOver=e.target.value;S.jBox='all';renderFbJam(SQ.on?NOWI:Math.max(0,S.sel));save();};
@@ -1506,6 +1543,488 @@ $('cTheme').oninput=()=>saveComp();
 $('cCopy').onclick=()=>{if(!COMP.secs.Coro){toast('Primero predice la canción');return;}const t=buildBrief();const ta=$('cBrief');ta.style.display='block';ta.value=t;
  try{navigator.clipboard.writeText(t).then(()=>toast('Brief copiado: pégalo en Claude'),()=>{ta.select();toast('Selecciona el texto y cópialo');});}catch(err){ta.select();}};
 
+load();NOT=S.notation||'L';
+/* ===================== LETRA CON TUS PALABRAS ===================== */
+/* --- sílabas, acento y rima en español --- */
+const LYV='aeiouáéíóúü',STR0=new Set('el la los las un una unos unas de a en con sin por y e o u que si mi mis tu tus su sus me te se le lo les nos al del es ni pero para como porque cuando donde desde hasta entre sobre aunque'.split(' '));
+function syllabify(w){const L=w.toLowerCase(),n=w.length,V=[];
+ for(let i=0;i<n;i++){const c=L[i];V[i]=LYV.includes(c)||(c==='y'&&(i===n-1||n===1)&&(n===1||LYV.includes(L[i-1])));
+  if(c==='u'&&i&&(L[i-1]==='q'||L[i-1]==='g')&&'eiéí'.includes(L[i+1]||'-'))V[i]=false;}
+ const strong=c=>'aeoáéóíú'.includes(c),nuc=[];
+ for(let i=0;i<n;i++){if(!V[i])continue;const p=nuc[nuc.length-1];
+  const adj=p&&(p.b===i-1||(p.b===i-2&&L[i-1]==='h'&&!strong(L[i])));
+  if(adj&&!(strong(L[p.b])&&strong(L[i])))p.b=i;else nuc.push({a:i,b:i});}
+ if(nuc.length<2)return [w];
+ const cuts=[];for(let k=1;k<nuc.length;k++){const s=nuc[k-1].b+1,e=nuc[k].a,c=L.slice(s,e);let cut;
+  if(c.length<=1)cut=s;else{const two=c.slice(-2);cut=/^(ch|ll|rr|qu|gu|[pbfcgtdk]r|[pbfcgk]l)$/.test(two)?e-2:e-1;}
+  cuts.push(cut);}
+ const out=[];let p=0;cuts.forEach(c=>{out.push(w.slice(p,c));p=c;});out.push(w.slice(p));return out;}
+function stressIx(sy){const n=sy.length;for(let i=0;i<n;i++)if(/[áéíóú]/i.test(sy[i]))return i;return n===1?0:/[aeiouns]$/i.test(sy[n-1])?n-2:n-1;}
+const LYW=/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g;
+/* Unidades cantadas: une vocales entre palabras (sinalefa) salvo ante sílaba tónica o puntuación */
+function lyUnits(line){const ws=[...line.matchAll(LYW)],out=[];let lastW=null;
+ ws.forEach((m,k)=>{const w=m[0],end=m.index+w.length,next=ws[k+1]?ws[k+1].index:line.length,sep=line.slice(end,next);
+  const sy=syllabify(w),si=stressIx(sy),weak=STR0.has(w.toLowerCase());
+  const us=sy.map((s,i)=>({t:s,st:!weak&&i===si,we:i===sy.length-1,mg:false}));if(!k)us[0].t=line.slice(0,m.index)+us[0].t;
+  const prev=out[out.length-1];
+  if(prev&&!prev.mg&&/[aeiouáéíóúy]\s+$/i.test(prev.t)&&/^h?[aeiouáéíóú]/i.test(w)&&!/^h?[ui][aeo]/i.test(w)&&!us[0].st){const f=us.shift();prev.t+=f.t;prev.st=prev.st||f.st;prev.we=f.we;prev.mg=true;}
+  out.push(...us);out[out.length-1].t+=sep;lastW={w,sy,si};});
+ return {u:out,last:lastW};}
+function lyMeter(line){const {u,last}=lyUnits(line);if(!last)return 0;const d=last.sy.length-1-last.si;return u.length+(d===0?1:d>=2?-1:0);}
+function rhymeKey(line){const {last}=lyUnits(line);if(!last)return '';const pl=s=>s.toLowerCase().replace(/[áéíóú]/g,c=>'aeiou'['áéíóú'.indexOf(c)]);
+ const v=s=>{const x=s.toLowerCase().replace(/([qg])u([eiéí])/g,'$1$2').replace(/y$/,'i').match(/[aeiouáéíóúü]+/);if(!x)return '';const y=x[0];const a=y.match(/[áéíóú]/)||y.match(/[aeo]/);return pl(a?a[0]:y[y.length-1]);};
+ const t=v(last.sy[last.si]);if(last.si===last.sy.length-1)return t;return t+'-'+v(last.sy[last.sy.length-1]).replace('i','e').replace('u','o');}
+function rhymeFull(w){const sy=syllabify(w.toLowerCase()),si=stressIx(sy);return sy.slice(si).join('').replace(/^.*?(?=[aeiouáéíóú])/,'').replace(/[áéíóú]/g,c=>'aeiou'['áéíóú'.indexOf(c)]);}
+
+/* --- qué es cada palabra --- */
+const LYK={f:'cosa (la)',m:'cosa (el)',p:'persona',v:'acción',q:'cualidad',x:'frase'},LYKO=['f','m','p','v','q','x'];
+const LYNAMES=new Set('ximena jimena maria maría ana lucia lucía sofia sofía camila valentina daniela andrea carla rosa elena laura paula julia juana diana karla fernanda gabriela mariana alejandra carmen luz isabel jose josé juan luis carlos miguel jorge pedro diego mateo daniel david andres andrés jefferson kevin marco pablo'.split(' ').filter(x=>!['luz','rosa'].includes(x)));
+const LYNV=new Set('mar lugar bar azar collar hogar mujer ayer placer taller poder amanecer par altar pesar celular militar alquiler pilar bazar solar lunar'.split(' '));
+const LYFEM=new Set('mano noche calle gente muerte suerte sangre nube llave luz voz flor paz cruz piel sal red foto moto radio tarde clase nieve fe leche mente fuente frente torre sed miel cárcel imagen hambre mujer señal vez raíz verdad libertad amistad ciudad'.split(' '));
+const LYMAS=new Set('día mapa problema tema sistema planeta poema drama clima idioma fantasma cometa tranvía sofá papá'.split(' '));
+const LYQ=new Set('triste feliz loco loca solo sola libre fuerte lindo linda bonito bonita cansado cansada perdido perdida enamorado enamorada contento contenta tranquilo tranquila dormido dormida despierto despierta valiente débil'.split(' '));
+function lyKind(w){const l=w.toLowerCase();if(/\s/.test(w))return 'x';if(LYNAMES.has(l)||/[A-ZÁÉÍÓÚÑ]/.test(w))return 'p';if(LYQ.has(l)||/(oso|osa|ando|iendo|yendo)$/.test(l)&&l.length>5)return 'q';
+ if(/([aei]r|ír)$/.test(l)&&!LYNV.has(l))return 'v';const s=l.replace(/s$/,'');if(LYFEM.has(l)||LYFEM.has(s)||LYFEM.has(l.replace(/es$/,'')))return 'f';if(LYMAS.has(l)||LYMAS.has(s))return 'm';return /(a|ión|iones|dad|dades|tud|ez)$/.test(s)||/as$/.test(l)?'f':'m';}
+function lyParse(){const raw=$('lyWords').value.trim();if(!raw)return [];const parts=/[,;\n]/.test(raw)?raw.split(/[,;\n]+/):raw.split(/\s+/);const seen=new Set();
+ return parts.map(x=>x.trim().replace(/[{}\[\]<>]/g,'')).filter(x=>x&&/[a-záéíóúñ]/i.test(x)&&!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase())).slice(0,12).map(x=>{const k=LY.kinds[x.toLowerCase()]||lyKind(x);
+  return {w:k==='p'?x[0].toUpperCase()+x.slice(1):k==='x'?x:x.toLowerCase(),k};});}
+
+/* --- banco de versos: "tonos|verso". Tonos: j juguetón, r romántico, n nostálgico, s de lucha, * todos --- */
+const LYT={
+n:`*|todo empezó con {un}
+*|me quedé pensando en {el}
+*|sigo buscando {el}
+*|cabe la vida en {un}
+jr|yo te regalo {un}
+*|no era más que {un}
+*|vuelvo otra vez a {el}
+ns|esto lo aprendí de {el}
+*|dame solo {un}
+jr|contigo hasta {el}
+*|te escribo desde {el}
+s|no me rindo por {un}
+*|y me quedé con {el}
+jr|con {un} me robaste el corazón
+j|entre {un} y otra más pierdo la razón
+*|de {un} nació esta canción
+n|guardo {el} en un cajón
+j|con {un} se arma la fiesta
+n|busco {el} y nadie contesta
+s|{el} me enseñó lo que cuesta
+j|tráete {el} que empieza la noche
+r|por {el} te pienso de noche
+*|hablo de {el} con la luna
+j|con {un} y un poco de fortuna
+n|me dejaste {el} y un adiós
+r|{el} es solo de los dos
+*|con {un} aprendí a volar
+s|con {el} a cuestas vuelvo a empezar
+n|{un} me hizo recordar
+j|con {un} te pones a bailar
+r|cambio {el} por tu mirada
+n|entre {el} y la madrugada
+s|hice de {un} mi casa
+j|con {un} todo pasa
+r|te cambio {el} por un beso
+n|sin {el} ya no regreso
+s|pago por {el} su precio
+*|por {un} me quedo contigo
+n|solo {el} fue mi testigo
+s|hice de {el} mi camino
+r|traigo {el} aquí conmigo
+j|me río de {el} y sigo
+*|yo con {el} y tú sin prisa
+r|cambio {el} por tu sonrisa
+j|con {un} me muero de risa
+n|se fue {el} con la brisa
+*|por {el} pregunto a la gente
+s|voy con {el} contra la corriente
+r|pienso en {el} y vas en mi mente
+s|vengo de {el} y no me escondo
+n|guardo {el} en lo más hondo
+j|traje {un} para la memoria
+*|de {un} se hace una historia
+r|dejas {el} en mi boca
+j|con {un} la noche es loca
+*|hoy {el} vuelve a mi puerta
+n|tengo {el} y una herida abierta
+s|con {el} dejo la puerta abierta
+j|{un} y la vida es buena
+r|{un} bajo la luna llena
+n|{el} me quita la pena`,
+v:`*|yo solo quiero {v}
+jr|vamos juntos a {v}
+*|nadie nos quita {v}
+*|contigo aprendí a {v}
+n|ya se me olvidó {v}
+*|hoy me dieron ganas de {v}
+s|yo no nací sin {v}
+jr|ven, que vamos a {v}
+n|cómo quisiera {v}
+s|me cansé de no {v}
+*|si se trata de {v}
+j|{v} hasta que salga el sol
+r|{v} contigo es lo mejor
+s|{v} aunque queme el sol
+n|{v} para olvidar el dolor
+*|vuelvo a {v} como el primer día
+j|{v} hasta que sea de día
+r|{v} contigo toda la vida
+s|{v} también es otra salida
+n|de tanto {v} se nos fue la vida
+*|quiero {v} sin mirar la hora
+j|vamos a {v} que la noche es loca
+r|quiero {v} cerquita de tu boca
+s|toca {v} aquí y ahora
+n|{v} de nuevo y a solas
+j|si vas a {v} no pidas perdón
+*|{v} es también una canción
+r|{v} contigo y perder la razón
+j|{v} descalzos sobre la arena
+n|{v} me quita la pena
+r|{v} contigo a la luna llena
+s|{v} aunque no valga la pena
+*|quiero {v} toda la noche
+j|vamos a {v} y que nadie llore
+*|{v} despacio y sin miedo
+s|{v} con todo lo que tengo
+r|quiero {v} contigo en silencio
+n|{v} como en los viejos tiempos
+j|{v} contigo es mi juego
+*|{v} contigo de madrugada
+r|{v} perdido en tu mirada
+n|{v} solo y no decir nada
+s|{v} sin deberle a nadie nada
+j|{v} es fácil si estás conmigo
+s|{v} sin pedir permiso
+*|{v} me lleva por buen camino`,
+p:`*|esta canción es para {p}
+*|yo le canto a {p}
+r|solo pienso en {p}
+n|dónde estarás, {p}
+j|todo es culpa de {p}
+jr|ven a bailar, {p}
+n|no me olvides, {p}
+s|esto va por {p}
+r|quédate un rato, {p}
+*|dime la verdad, {p}
+*|{p}, escucha mi canción
+r|{p}, me robaste el corazón
+j|{p}, tú tienes la razón
+n|{p}, te debo un perdón
+j|{p}, no te vayas todavía
+r|{p}, contigo es de día
+n|{p}, te pienso todavía
+*|{p}, vamos a volar
+j|{p}, sal a bailar
+r|{p}, no dejes de mirar
+s|{p}, no vamos a parar
+n|{p}, te vuelvo a recordar
+j|{p}, la noche está buena
+r|{p}, bajo la luna llena
+n|{p}, contigo no hay pena
+*|{p}, abre la puerta
+j|{p} se ríe y se suelta
+*|{p}, esta es nuestra hora
+r|{p}, la noche te nombra
+n|{p}, la casa está sola
+j|{p}, tremenda historia
+*|{p}, camina conmigo
+r|{p}, me quedo contigo
+j|{p} me mira y me río
+s|{p}, seguimos vivos
+r|{p}, me ganó tu mirada
+n|{p}, no me dijiste nada
+j|{p}, no pasa nada
+r|{p}, dame un beso
+n|{p}, yo no te miento
+s|{p}, llegó el momento
+j|{p}, esto es un juego
+*|{p}, quédate esta noche
+r|{p}, repito tu nombre
+s|{p}, que nadie nos borre`,
+q:`*|así me quedo, {q}
+n|otra vez me ves {q}
+*|y sigo {q}
+j|toda la noche {q}
+r|contigo siempre {q}
+s|salgo a la calle {q}
+n|voy {q} por la ciudad
+*|sigo {q}, esa es la verdad
+j|ando {q} y con ganas de más
+r|me dejas {q} si te vas
+*|ando {q} toda la noche
+s|sigo {q} y nadie me rompe
+n|sigo {q} y no digo nada
+r|ando {q} por tu mirada
+j|ando {q} de madrugada
+s|voy {q} por mi camino
+*|ando {q} y es mi destino
+j|ando {q} y me río
+*|ando {q} desde aquel día
+s|voy {q} y sigo todavía
+n|quedo {q} con mi dolor
+r|ando {q} por tu amor
+s|voy {q} bajo el sol
+*|sigo {q} a deshora
+j|ando {q}, vaya historia
+*|sigo {q}, sigo cuerdo
+n|ando {q} por tu recuerdo
+s|sigo {q} y no me quiebro
+j|ando {q} por la vereda
+n|sigo {q} con mi pena`,
+x:`*|{x}
+*|te lo digo así: {x}
+*|y lo vuelvo a decir: {x}
+j|{x}, me dijo la luna
+n|{x}, me dijiste un día
+*|{x}, dice esta canción
+*|{x}, lo digo sin miedo
+r|{x}, me dice tu boca
+s|{x}, y no digo más
+*|{x}, y no pasa nada
+j|{x}, y me muero de risa
+n|{x}, y guardo la pena
+s|{x}, y sigo mi camino
+r|{x}, repito en la noche`,
+z:`j|y que se entere el vecino
+s|yo mismo me hice el camino
+n|se me perdió el camino
+r|contigo encontré mi sitio
+j|perdí la cuenta y el ritmo
+s|caí mil veces y sigo
+*|la noche camina conmigo
+j|que se nos haga de día
+s|mañana será otro día
+n|y la casa está vacía
+r|eres mi mejor melodía
+*|así se canta la vida
+j|que empiece ya la alegría
+n|hoy me duele todavía
+j|y la calle se despierta
+s|dejo la puerta abierta
+n|y nadie toca la puerta
+r|contigo la vida es buena
+*|la guitarra me acompaña
+j|y que nos den la mañana
+r|se me nota en la mirada
+n|ya no queda casi nada
+s|de la nada hice mi casa
+*|con la voz de madrugada
+j|si nos caemos, no pasa nada
+s|el que madruga no se cansa
+j|súbele a esta canción
+r|se me acelera el corazón
+n|me quedé sin explicación
+s|no le debo a nadie un perdón
+*|que me lleve esta canción
+j|baila, que ya sale el sol
+n|se me fue apagando la voz
+r|solo quedamos los dos
+s|me levanto con el sol
+*|y se me quiebra la voz
+j|la noche acaba de empezar
+s|yo no me pienso rendir jamás
+n|ya no te voy a esperar
+r|contigo me quiero quedar
+*|nadie nos va a parar
+s|de cero vuelvo a empezar
+j|tú solo déjate llevar
+n|cuánto me cuesta olvidar
+r|te pienso cada vez más
+j|nos queda cuerda para rato
+s|vengo de barrio y trabajo
+n|se nos fue pasando el año
+r|quiero dormir a tu lado
+*|voy cantando paso a paso
+j|esto se pone bravo
+n|quedó tu nombre en mis manos
+s|todo lo hice con mis manos
+*|que la noche va despacio
+j|al final todo es un juego
+s|yo no le tengo miedo al miedo
+n|se me hizo largo el invierno
+r|se detiene hasta el tiempo
+*|y me lo canto por dentro
+s|todo lo que soy lo llevo dentro
+r|solo me basta un beso
+n|solo me queda el silencio
+j|que nos alcance el tiempo
+s|nadie me regaló el momento
+j|aquí nadie mira la hora
+r|se me va la vida en tu boca
+n|me quedé hablando a solas
+s|esta es mi vida y es mi hora
+*|que no se acabe la historia
+n|se me gastó la memoria
+j|súbele, que nadie llora
+r|no me sueltes ahora
+s|se cae el que nunca se asoma
+j|que no se acabe la noche
+r|digo bajito tu nombre
+n|qué larga se hace la noche
+s|nadie me cambia el nombre
+*|y la ciudad no responde
+j|échale la culpa a la luna
+r|como tú no hay ninguna
+n|se quedó sola la luna
+s|no espero ninguna fortuna
+j|se nos escapa la risa
+r|me cura tu sonrisa
+n|se la llevó la brisa
+s|voy sin correr, pero deprisa
+*|y la vida va sin prisa
+j|que baile toda la gente
+r|te llevo siempre en mi mente
+n|te me fuiste de repente
+s|remo contra la corriente
+*|cantando frente a la gente
+j|sube el volumen y salte
+r|se me va el alma en el aire
+n|ya no te espera nadie
+s|yo no le copio a nadie
+*|la canción sale a la calle
+j|vamos sin rumbo y sin plan
+r|yo te quiero, ¿para qué más?
+j|la fiesta apenas comenzó
+n|todo lo nuestro se acabó
+r|y tu silencio me habló
+s|nadie por mí lo peleó
+*|así fue como empezó
+j|nadie se va de aquí
+r|yo me quedo junto a ti
+n|algo de mí quedó en ti
+s|todo depende de mí
+*|esto lo canto por mí
+j|una vuelta y otra vez
+r|todo empezó aquella vez
+n|se nos fue el mundo al revés
+s|me levanto cada vez
+*|te lo canto de una vez
+j|ponle salsa y ponle azúcar
+s|la vida se gana en la lucha
+n|ya nadie me escucha
+r|el corazón se desnuda
+*|y que me lleve la música
+j|corre que nos coge el lobo
+s|poco a poco lo hago todo
+n|me quedé mirando el polvo
+r|me perdí dentro de tus ojos
+*|y al final lo canto todo
+s|del suelo saco mi orgullo
+r|mi mundo dentro del tuyo
+n|este silencio es muy tuyo
+j|qué bonito este barullo`};
+const LYB={};Object.entries(LYT).forEach(([k,s])=>LYB[k]=s.split('\n').map(l=>{const i=l.indexOf('|');return {tn:l.slice(0,i),t:l.slice(i+1)};}));
+function lyFill(t,o){if(!o)return t;const {w,k}=o,pl=/[^aeiouáéíóú]?s$/.test(w)&&!/(és|ás|ós|is|us)$/.test(w)&&w.length>3,f=k==='f';
+ const sy=syllabify(w),ton=f&&!pl&&/^h?[aá]/i.test(w)&&stressIx(sy)===0;
+ const el=pl?(f?'las':'los'):f&&!ton?'la':'el',un=pl?(f?'unas':'unos'):f&&!ton?'una':'un';
+ return t.replace(/\{el\}/g,el+' '+w).replace(/\{un\}/g,un+' '+w).replace(/\{[vpqx]\}/g,()=>w).replace(/\bde el /g,'del ').replace(/\ba el /g,'al ');}
+/* plurales: descarta los versos donde la cosa es el sujeto de un verbo en singular */
+const lySubj=t=>/^\{(un|el)\} (me|es|y la vida)|se fue \{el\}|solo \{el\} fue|hoy \{el\} vuelve|dejas \{el\}/.test(t);
+const lyCap=s=>s.replace(/[a-záéíóúñ]/i,c=>c.toUpperCase());
+function lyPool(words,tone){const out=[];const add=(b,o)=>b.forEach(x=>{if(o&&/s$/.test(o.w)&&lySubj(x.t))return;const line=lyCap(lyFill(x.t,o)),last=(lyUnits(line).last||{w:''}).w.toLowerCase();
+   out.push({line,w:o?o.w:null,id:x.t,tn:x.tn==='*'?.6:x.tn.includes(tone)?1.6:-3,syl:lyMeter(line),rk:rhymeKey(line),last,full:rhymeFull(last)});});
+ words.forEach(o=>add(LYB[o.k==='f'||o.k==='m'?'n':o.k],o));add(LYB.z,null);return out;}
+
+/* --- estado y métrica según el ritmo --- */
+const LY=Object.assign({words:'',kinds:{},text:'',tone:'j',form:'EC',rhyme:'AABB',len:0,voice:true},S.ly||{});
+let LF=null,LYSIG='',LYPLAY=false;
+function lySave(){S.ly=LY;save();}
+function lySpan(){const m=PATTERNS[S.pattern].meter,bar=m*60/S.bpm;let n=1;while(bar*n<3.2)n*=2;return n;}
+function lyTarget(){const slots=PATTERNS[S.pattern].meter*2*lySpan();return Math.max(5,Math.min(12,Math.max(6,Math.min(9,Math.round(slots*.53)))+(+LY.len)));}
+function lyPick(pool,st,o){/* mejor par de versos que riman */
+ const tg=lyTarget(),val=c=>c.tn-Math.abs(c.syl-tg)*1.5-(st.ids[c.id]||0)*6-(st.lines.has(c.line)?20:0)+(c.w?(st.cnt[c.w]?.5-st.cnt[c.w]*1.2:5):0)+(o.main&&c.w===o.main?6:0)+Math.random()*2.4;
+ const cs=pool.map(c=>({c,v:val(c)})).sort((a,b)=>b.v-a.v);if(o.free)return [cs[0].c,null];
+ const by={};cs.forEach(x=>(by[x.c.rk]=by[x.c.rk]||[]).push(x));let best=null;
+ Object.values(by).forEach(g=>{const h=g.slice(0,14);h.forEach((a,i)=>h.forEach((b,j)=>{if(j<=i||a.c.last===b.c.last||a.c.id===b.c.id)return;
+   let v=a.v+b.v+(a.c.full===b.c.full?1.5:0);if(a.c.w&&a.c.w===b.c.w)v-=o.main?2:7;if(a.c.line.split(' ')[0]===b.c.line.split(' ')[0])v-=2;if(!best||v>best.v)best={v,p:[a.c,b.c]};}));});
+ if(!best)return [cs[0].c,(cs.find(x=>x.c.id!==cs[0].c.id)||cs[0]).c];let [a,b]=best.p;if(!o.main&&Math.random()<.4)[a,b]=[b,a];if(o.main&&b.w===o.main&&a.w!==o.main)[a,b]=[b,a];return [a,b];}
+function lyMake(){const ws=lyParse();const pool=lyPool(ws,LY.tone),st={ids:{},lines:new Set(),cnt:{}};
+ const use=c=>{if(!c)return;st.ids[c.id]=(st.ids[c.id]||0)+1;st.lines.add(c.line);if(c.w)st.cnt[c.w]=(st.cnt[c.w]||0)+1;};
+ const pair=(o={})=>{const p=lyPick(pool,st,o);p.forEach(use);return p.map(c=>c&&c.line);};
+ const verse=()=>{if(LY.rhyme==='ABCB'){const f1=pair({free:1})[0],p=pair(),f2=pair({free:1})[0];return [f1,p[0],f2,p[1]];}
+  const a=pair(),b=pair();return LY.rhyme==='AABB'?[...a,...b]:[a[0],b[0],a[1],b[1]];};
+ const F=LY.form,secs=[];let cho=null;
+ const chorus=()=>{if(cho)return cho;const main=ws.length?ws[0].w:null,p=lyPick(pool,st,{main});p.forEach(use);
+  const rest=pool.filter(c=>c.rk===p[1].rk&&!st.lines.has(c.line)&&!st.ids[c.id]&&c.last!==p[1].last&&c.last!==p[0].last).map(c=>({c,v:c.tn-Math.abs(c.syl-lyTarget())*1.5+(c.w?2:0)+Math.random()*2})).sort((a,b)=>b.v-a.v)[0];
+  const y=rest?rest.c:p[1];use(y);return cho=[p[0].line,p[1].line,p[0].line,y.line];};
+ /* las estrofas se arman primero para que cubran todas las palabras */
+ const vs=[...F].filter(x=>x==='E').map(verse);let vi=0;
+ [...F].forEach(x=>secs.push(x==='E'?'{Estrofa}\n'+vs[vi++].join('\n'):'{Coro}\n'+chorus().join('\n')));
+ LY.text=secs.join('\n\n');}
+function lyReroll(i){const L=LF&&LF.lines[i];if(!L)return;const rk=rhymeKey(L.txt),ws=lyParse(),low=L.txt.toLowerCase(),keep=ws.find(o=>low.includes(o.w.toLowerCase()));
+ const have=new Set(LF.lines.map(x=>x.txt)),lasts=new Set(LF.lines.map(x=>(lyUnits(x.txt).last||{w:''}).w.toLowerCase()));const old=(lyUnits(L.txt).last||{w:''}).w.toLowerCase();
+ const c=lyPool(ws,LY.tone).filter(c=>c.rk===rk&&!have.has(c.line)&&(c.last===old||!lasts.has(c.last))).map(c=>({c,v:c.tn-Math.abs(c.syl-lyTarget())*1.5+(keep&&c.w===keep.w?2.5:0)+Math.random()*4})).sort((a,b)=>b.v-a.v)[0];
+ if(!c){toast('No tengo otro verso con esa rima: edítalo a mano');return;}
+ LY.text=LY.text.split('\n').map(x=>x.trim()===L.txt?c.c.line:x).join('\n');$('lyText').value=LY.text;lyRefresh(true);lySave();}
+
+/* --- acomodar cada verso: sílabas tónicas en tiempos fuertes --- */
+function lyStrength(beat,meter,six){if(beat===0)return 3;if(six)return beat===1.5?2.4:.6;if(!Number.isInteger(beat))return Number.isInteger(beat*2)?.3:0;return meter===4&&beat===2?2.5:1.5;}
+function lyRhythm(units,span,meter,six){const n=units.length,beats=span*meter;let g=2;while(n>beats*g-g&&g<16)g*=2;const N=beats*g,lim=Math.max(n,N-g);
+ let ls=n-1;for(let i=n-1;i>=0;i--)if(units[i].st){ls=i;break;}
+ const c0=(i,s)=>{const b=s/g,q=lyStrength(b%meter,meter,six),u=units[i];let c=u.st?(3-q)*(i===ls?1.8:1):q*.45;if(i===ls&&b>=beats-meter&&b%meter===0)c-=2;return c;};
+ const INF=1e9,dp=units.map(()=>Array(N).fill(INF)),bk=units.map(()=>Array(N).fill(-1));
+ for(let s=0;s<=lim-n;s++)dp[0][s]=c0(0,s)+s*.35*2/g;
+ for(let i=1;i<n;i++)for(let s=i;s<=lim-n+i;s++){const base=c0(i,s);for(let p=Math.max(i-1,s-2*g);p<s;p++){if(dp[i-1][p]>=INF)continue;const gap=(s-p)*2/g;
+   const v=dp[i-1][p]+base+Math.abs(gap-1)*(units[i-1].we?.45:.75)+(gap>2?(gap-2)*1.2:0);if(v<dp[i][s]){dp[i][s]=v;bk[i][s]=p;}}}
+ let s=0;for(let k=1;k<N;k++)if(dp[n-1][k]<dp[n-1][s])s=k;const on=Array(n);for(let i=n-1;i>=0;i--){on[i]=s/g;s=bk[i][s];}
+ return on.map((o,i)=>({on:o,d:i<n-1?Math.min(2,on[i+1]-o):Math.max(1/g,Math.min(2,beats-o-.5))}));}
+function lyFit(){const P=PATTERNS[S.pattern],meter=P.meter,span=lySpan(),pb=S.prog.length*S.bpc;const lines=[];let sec=null;
+ LY.text.split('\n').forEach(r=>{const t=r.trim(),m=t.match(/^\{(.*)\}$/);if(m){sec=m[1];return;}const {u}=lyUnits(t);if(!u.length)return;lines.push({txt:t,u,sec});sec=null;});
+ if(!lines.length||!pb){LF=null;return;}
+ const sc=(S.mode==='major'?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10]).map(i=>md(S.key+i)),[lo,hi]=RANGES[S.vrange],pool=[];for(let m=lo;m<=hi;m++)if(sc.includes(md(m)))pool.push(m);
+ const mid=pool.length*.45,shapes=[[0,3],[2,-1],[1,4],[3,-1]].map(([a,b])=>[a+rnd([-1,0,1]),b,Math.random()*2]);let prev=pool[Math.floor(mid)];const memo={};
+ const bars=Math.ceil(lines.length*span/pb)*pb;
+ lines.forEach((L,li)=>{const b0=li*span,ev=lyRhythm(L.u,span,meter,S.pattern==='balada68'),sh=shapes[li%4],n=L.u.length,key=L.txt+'|'+(b0%pb);
+  L.b0=b0;L.ev=ev;L.syl=lyMeter(L.txt);
+  L.rate=n/((ev[n-1].on+ev[n-1].d)*60/S.bpm);
+  const cAt=o=>S.prog[Math.floor(((b0+Math.floor(o/meter))%pb)/S.bpc)];
+  if(memo[key])ev.forEach((e,i)=>e.m=memo[key][i]);
+  else ev.forEach((e,i)=>{const c=chordOf(cAt(e.on)),ct=chordPcs(c.root,c.type),x=n>1?i/(n-1):0,goal=mid+sh[0]+(sh[1]-sh[0])*x+Math.sin(x*Math.PI)*sh[2];
+   const strong=L.u[i].st||e.on%meter===0||i===n-1;let cand=strong?[]:pool.filter(p=>Math.abs(pool.indexOf(p)-pool.indexOf(prev))<=1);
+   if(strong){for(let m=lo;m<=hi;m++)if((i===n-1&&li===lines.length-1?[c.root]:ct).includes(md(m)))cand.push(m);}
+   if(!cand.length)cand=pool;let bv=1e9,bm=prev;cand.forEach(m=>{const ix=pool.filter(p=>p<=m).length-1,v=Math.abs(ix-goal)+Math.abs(m-prev)*.35+(m===prev?.5:0)+Math.random()*.6;if(v<bv){bv=v;bm=m;}});e.m=prev=bm;});
+  memo[key]=ev.map(e=>e.m);
+  /* acordes sobre la sílaba donde entran */
+  L.ch=[];let last=null;for(let b=0;b<span;b++){const gb=(b0+b)%pb;if(b&&gb%S.bpc)continue;const it=S.prog[Math.floor(gb/S.bpc)],nm=chordOf(it).name;if(b&&nm===last)continue;last=nm;
+   let k=ev.findIndex(e=>e.on>=b*meter-.01);L.ch.push({k:k<0?n:b===0?0:k,nm});}});
+ LF={lines,span,meter,bars};}
+function lySegs(L){const at={};L.ch.forEach(c=>at[c.k]=(at[c.k]?at[c.k]+' ':'')+c.nm);return {at,tail:at[L.u.length]};}
+function lyRefresh(force){const sig=JSON.stringify([LY.text,S.prog,S.key,S.mode,S.pattern,S.bpc,S.vrange,lySpan(),NOT]);if(!force&&sig===LYSIG)return;LYSIG=sig;lyFit();lyRender();}
+function lyRender(){const P=PATTERNS[S.pattern],sp=lySpan();$('lyInfo').textContent=`${P.n} a ${S.bpm} BPM: cada verso ocupa ${sp===1?'1 compás':sp+' compases'}, unas ${lyTarget()} sílabas. Cambia el ritmo o los acordes arriba y la letra se reacomoda.`;
+ $('lyActs').style.display=LF?'':'none';const v=$('lyView');if(!LF){v.innerHTML='';return;}
+ v.innerHTML=LF.lines.map((L,i)=>{const {at,tail}=lySegs(L),w=L.rate>6.5,n=L.u.length;
+  return (L.sec?`<div class="lyS">${esc(L.sec)}</div>`:'')+`<div class="lyL" data-l="${i}"><div class="tx"><span class="wd">${L.u.map((u,k)=>`<span class="seg"><b class="ch${at[k]&&!at[k+1]&&!at[k+2]&&k<n-1?' z':''}">${at[k]?esc(at[k]):''}</b><span class="ly">${esc(u.t)}</span></span>${/\s$/.test(u.t)&&k<n-1?'</span><span class="wd">':''}`).join('')}</span>${tail?`<span class="seg"><b class="ch">${esc(tail)}</b><span class="ly"> </span></span>`:''}</div><span class="ct${w?' w':''}">${w?'muy largo · ':''}${L.syl} síl.</span><button class="sm" data-r="${i}" title="Otro verso con la misma rima" aria-label="Cambiar el verso ${i+1}">↻</button></div>`;}).join('');}
+function lyChips(){$('lyChips').innerHTML=lyParse().map(o=>`<button class="sm" data-w="${esc(o.w)}" title="Clic para corregir qué tipo de palabra es">${esc(o.w)} <span class="muted">${LYK[o.k]}</span></button>`).join('');}
+/* reproducción: se llama al empezar cada compás */
+function lyBar(t){if(!LYPLAY||!LF)return;const b=SQ.gb%LF.bars,bs=60/S.bpm,li=Math.floor(b/LF.span),L=LF.lines[li];if(!L)return;const run=SQ.run,o0=(b-L.b0)*LF.meter;
+ L.ev.forEach((e,k)=>{if(e.on<o0-.001||e.on>=o0+LF.meter-.001)return;const tt=t+(e.on-o0)*bs;if(LY.voice)leadNote(e.m,tt,Math.max(.1,e.d*bs*.93));
+  uiAt(tt,()=>{if(!SQ.on||SQ.run!==run||!LYPLAY)return;lyMark(li,k);});});}
+function lyMark(li,k){const v=$('lyView');v.querySelectorAll('.ly.on').forEach(x=>x.classList.remove('on'));const el=v.querySelector(`[data-l="${li}"]`);if(!el)return;
+ if(!el.classList.contains('now')){v.querySelectorAll('.lyL.now').forEach(x=>x.classList.remove('now'));el.classList.add('now');v.scrollTop=el.offsetTop-v.clientHeight/3;}
+ const s=el.querySelectorAll('.ly')[k];if(s)s.classList.add('on');}
+function lyStop(){LYPLAY=false;$('lyPlay').textContent='▶ Cantar con el ritmo';$('lyView').querySelectorAll('.on,.now').forEach(x=>x.classList.remove('on','now'));}
+function lyPlay(){if(SQ.on&&LYPLAY){stopPlay();return;}if(!LF){toast('Primero arma o escribe una letra');return;}stopPlay();LYPLAY=true;startPlay();if(!SQ.on){LYPLAY=false;return;}$('lyPlay').textContent='■ Detener';}
+/* salidas */
+function lyBracket(){let o='';LF.lines.forEach(L=>{const {at,tail}=lySegs(L);if(L.sec)o+=(o?'\n':'')+`{${L.sec}}\n`;const wrap=s=>s.split(' ').map(c=>`[${c}]`).join(' ');o+=L.u.map((u,k)=>(at[k]?wrap(at[k]):'')+u.t).join('')+(tail?' '+wrap(tail):'')+'\n';});return o;}
+function lyPrompt(){const ws=lyParse(),P=PATTERNS[S.pattern],tn=$('lyTone').selectedOptions[0].text.toLowerCase();
+ return `Escribe la letra de una canción en español usando estas palabras: ${ws.map(o=>o.w).join(', ')||'(elige tú el tema)'}.\nTono: ${tn}. Ritmo: ${P.n}, ${S.bpm} BPM. Acordes: ${S.prog.map(it=>chordOf(it).name).join(' ')}.\nForma: ${[...LY.form].map(x=>x==='E'?'{Estrofa}':'{Coro}').join(', ')}, 4 versos cada una. Rima ${LY.rhyme}.\nCada verso: ${lyTarget()} sílabas métricas (máximo una de diferencia), con sinalefas y la regla de la palabra final aguda (+1).\nUsa todas las palabras, sin clichés. Responde solo con la letra: un verso por línea y el nombre de cada sección entre llaves, como {Coro}. Sin acordes ni explicaciones.`;}
+$('lyWords').value=LY.words;$('lyText').value=LY.text;$('lyTone').value=LY.tone;$('lyForm').value=LY.form;$('lyRhyme').value=LY.rhyme;$('lyLen').value=LY.len;$('lyVoice').classList.toggle('on',LY.voice);
+$('lyWords').oninput=e=>{LY.words=e.target.value;lyChips();lySave();};
+$('lyWords').onkeydown=e=>{if(e.key==='Enter')$('lyGo').click();};
+$('lyChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=lyParse().find(x=>x.w===b.dataset.w);if(!o)return;LY.kinds[o.w.toLowerCase()]=LYKO[(LYKO.indexOf(o.k)+1)%LYKO.length];lyChips();lySave();};
+$('lyGo').onclick=()=>{if(!S.prog.length){toast('Agrega acordes primero');return;}if(!lyParse().length){toast('Escribe al menos una palabra');$('lyWords').focus();return;}
+ if(LYPLAY)stopPlay();lyMake();$('lyText').value=LY.text;lyRefresh(true);lySave();};
+[['lyTone','tone'],['lyForm','form'],['lyRhyme','rhyme'],['lyLen','len']].forEach(([id,k])=>$(id).onchange=e=>{LY[k]=e.target.value;lyRender();lySave();});
+$('lyView').onclick=e=>{const b=e.target.closest('[data-r]');if(b)lyReroll(+b.dataset.r);};
+$('lyPlay').onclick=lyPlay;$('lyVoice').onclick=()=>{LY.voice=!LY.voice;$('lyVoice').classList.toggle('on',LY.voice);lySave();};
+$('lyMel').onclick=()=>{lyRefresh(true);LY.voice=true;$('lyVoice').classList.add('on');lySave();if(!LYPLAY)lyPlay();};
+$('lyText').oninput=e=>{LY.text=e.target.value;lyRefresh();lySave();};
+$('lySong').onclick=()=>{if(!LF)return;stopPlay();$('sName').value='Letra: '+(lyParse().slice(0,3).map(o=>o.w).join(', ')||'sin título');$('sText').value=lyBracket();SG2.capo=S.capo;$('sCapo').value=S.capo;$('sLoad').click();document.querySelector('#nav button[data-t="canciones"]').click();toast('Lista en Canciones: pulsa Guardar para conservarla');};
+$('lyAI').onclick=()=>{const t=lyPrompt(),bad=()=>pop(`<p>Copia este texto:</p><textarea readonly>${esc(t)}</textarea>`);try{navigator.clipboard.writeText(t).then(()=>{$('lyEd').open=true;toast('Copiado: pega la respuesta aquí abajo');},bad);}catch(e){bad();}};
+lyChips();
+
 /* ===================== NAV / INIT ===================== */
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('act',x===b));
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('act',t.id==='tab-'+b.dataset.t));
@@ -1514,7 +2033,6 @@ $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.qu
 function renderAll(){renderJam();renderComp();const rs=[...Array(12)].map((_,i)=>[i,nn(i,keyFlat())]);
  const a=$('aRoot').value,er=$('eRoot').value;fillSel($('aRoot'),rs,a===''?S.key:a);fillSel($('eRoot'),rs,er===''?S.key:er);
  renderAcordes();renderKeyChords();renderEscalas();renderSong();}
-load();NOT=S.notation||'L';
 if(!S.prog.length)S.prog=IDEAS[0].prog.map(p=>Object.assign({},p,p.fr?{frKey:IDEAS[0].key,frCapo:0}:{})),S.key=IDEAS[0].key,S.mode='major',S.pattern=IDEAS[0].pat,S.bpm=IDEAS[0].bpm;
 renderIdeas();syncControls();$('sName').value=SAMPLE_NAME;$('sText').value=SAMPLE;SG2.txt=SAMPLE;$('songTitle').textContent=SAMPLE_NAME;
 let firstComp=true;try{const d=JSON.parse(localStorage.getItem('infa_comp')||'null');if(d){compApply(d,false);firstComp=false;}}catch(e){}
