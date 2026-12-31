@@ -5,6 +5,9 @@ Sistema de composición, teoría y práctica para guitarra acústica de 6 cuerda
 ## Qué incluye
 
 - **Improvisar**: crea una canción completa (acordes, ritmo a elegir, melodía guía, riff en tablatura y letra editable). Con **Tus palabras** escribes unas palabras sueltas y arma los versos con ellas, con rima y métrica, usando un banco de versos incluido en la página (sin IA ni conexión).
+  - **Acompañamiento**: guitarra rítmica, segunda guitarra, bajo, cajón, batería, palmas, guitarra solista y voz guía, cada uno con su volumen.
+  - **Tus acordes**: pones uno o más, predice los que siguen, los toca con la banda en bucle y arma la canción sobre ellos.
+  - **Letra completa**: pega una letra propia o copia el pedido para una IA y se acomoda a la melodía.
 - **Compositor**: escribes los acordes que ya tienes y el sistema detecta la tonalidad, analiza la función de cada acorde y revisa la teoría. Después predice la canción completa (estrofa, precoro, coro, puente, coro final y outro) con un puntaje teórico por sección. También describe cómo suena y prepara un brief para escribir la letra, con métrica, rima e imágenes, más una guía de melodía.
 - **Jam**: progresiones con predicción del siguiente acorde, 11 ritmos de acompañamiento (huayno y vals criollo incluidos), melodía guía y un mástil en vivo para improvisar.
 - **Acordes**: cualquier acorde, calculado desde la teoría, con digitación sugerida y variantes en todo el mástil.

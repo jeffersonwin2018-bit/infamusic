@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>INFA MUSIC</title>
-<meta name="claude:search" content="App en español para componer y practicar con guitarra acústica de 6 cuerdas y voz. Improvisar crea canciones: acordes, ritmo a elegir, letra editable armada con las palabras que tú das, o tarareo, melodía guía y riffs en tablatura, con rumba flamenca, rock, modo hit, capo automático y segunda guitarra. También trae compositor, jam, acordes, escalas, afinador, oído, canciones y teoría. Interfaz oscura con acentos naranjas.">
+<meta name="claude:search" content="App en español para componer y practicar con guitarra acústica de 6 cuerdas y voz. Improvisar crea canciones: acordes, ritmo a elegir, letra editable armada con las palabras que tú das, banda de acompañamiento a elegir (guitarra, bajo, cajón, batería, palmas, solista), acordes que se predicen mientras los pones, o tarareo, melodía guía y riffs en tablatura, con rumba flamenca, rock, modo hit, capo automático y segunda guitarra. También trae compositor, jam, acordes, escalas, afinador, oído, canciones y teoría. Interfaz oscura con acentos naranjas.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f7b733'/%3E%3Cstop offset='1' stop-color='%23e2572b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 61C19 49 5 35 5 20 5 9 16 3 32 3s27 6 27 17c0 15-14 29-27 41z' fill='url(%23g)'/%3E%3Cpath d='M14 25h5l3-8 5 17 5-13 3 8 3-4h12' stroke='%230d0e11' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#0c0d10;--panel:#15171c;--panel2:#1c1f26;--line:#2a2e38;--text:#ebe7df;--mute:#9b978e;--acc:#f5a524;--acc2:#e2572b;--T:#4fb3a9;--S:#f5a524;--D:#e2572b;--P:#a78bfa;--X:#f472b6;--ok:#5fbf6a;--bad:#e2572b;--r:12px}
@@ -136,6 +136,7 @@ details summary{cursor:pointer;margin:4px 0}
 /* improvisar */
 body.imp .gbar .grp:nth-child(-n+2){display:none}
 .imoods{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.imoods button{text-align:left;padding:10px 12px}.imoods b{display:block}.imoods span{font-size:12.5px;color:var(--mute)}.imoods .on span{color:#120c05}
+#iSeedV .pr{border-style:dashed;opacity:.72}.mix{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 16px;margin-top:10px}.mx{display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center}.mx input{width:100%;min-width:0}#iSeedPlay:disabled,#tab-impro button:disabled{opacity:.45;cursor:default}
 #tab-impro .card+.card{margin-top:16px}#tab-impro .g2 .card+.card{margin-top:0}#tab-impro a{color:var(--acc)}
 .itab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.itab div{background:#101216;border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:100%;overflow-x:auto}.itab b{color:var(--acc)}.itab pre{margin:2px 0 0;font:13px/1.25 Consolas,Menlo,monospace}.itab .now{border-color:var(--acc)}
 .iln{display:flex;align-items:flex-end;gap:8px;padding:6px;border-radius:9px;border-left:3px solid transparent}.iln.now{border-color:var(--acc);background:#1f1b14}
@@ -183,6 +184,10 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padd
   <div class="imoods" id="iMoods"></div>
   <div class="row" style="margin-top:12px"><label for="iWords">Tus palabras</label><input type="text" id="iWords" maxlength="160" autocapitalize="off" autocomplete="off" placeholder="broma, jugar, Ximena" style="flex:1;min-width:200px"><button id="iWordsGo">Armar letra</button></div>
   <div class="row" id="iWChips" style="margin-top:6px"></div>
+  <details id="iPasteBox" style="margin-top:8px"><summary class="small">Letra completa: pegar la mía o pedírsela a Claude</summary>
+   <p class="small muted" style="margin:4px 0 8px"><b>Copiar pedido</b> lleva tus palabras, el tema y la métrica. Pega la respuesta aquí (o tu propia letra, con títulos como <code>{Estrofa}</code> y <code>{Coro}</code>) y se acomoda a la melodía.</p>
+   <textarea id="iPaste" style="min-height:130px" aria-label="Letra completa"></textarea>
+   <div class="row" style="margin-top:8px"><button id="iAsk">Copiar pedido</button><button id="iPasteGo">Usar esta letra</button></div></details>
   <div class="row" style="margin-top:12px">
    <label for="iPat">Ritmo</label><select id="iPat"></select>
    <label for="iTheme">Tema</label><select id="iTheme"></select>
@@ -195,9 +200,18 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padd
  </div>
  <div class="card ibar">
   <div class="row"><button class="pri" id="iPlay">▶ Canción completa</button>
-   <button id="iHum">Tarareo</button><button id="iVoice">Voz guía</button><button id="iPerc">Percusión</button><button id="iG2">2ª guitarra con capo</button><button id="iNotes">Ver notas</button>
+   <button id="iHum">Tarareo</button><button id="iCount" title="Un compás de cuenta antes de empezar">Cuenta inicial</button><button id="iNotes">Ver notas</button>
    <label for="iBpm">BPM</label><input type="range" id="iBpm" min="50" max="150" style="width:110px"><b id="iBpmV"></b></div>
+  <h3 style="margin:14px 0 8px">Acompañamiento <em>elige quién toca</em></h3>
+  <div class="row" id="iBands"></div><div class="mix" id="iBand"></div>
   <div class="small" id="iCapoTip" style="margin-top:8px"></div><div class="small muted" id="iMeta" style="margin-top:4px"></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Tus acordes <em>pones uno y el sistema predice los que siguen</em></h3>
+  <div class="row"><input type="text" id="iSeed" maxlength="80" autocapitalize="off" autocomplete="off" placeholder="Am F" aria-label="Tus acordes" style="flex:1;min-width:180px"><button id="iSeedDel">Quitar último</button></div>
+  <div class="row" id="iSeedO" style="margin-top:8px"></div>
+  <div class="chips cs wd" id="iSeedV"></div><div class="small muted" id="iSeedK"></div>
+  <div class="row" style="margin-top:8px"><button class="pri" id="iSeedPlay">▶ Tocar con la banda</button><button id="iSeedAlt">↻ Otra predicción</button><button id="iSeedGo">Hacer canción con estos acordes</button></div>
+  <p class="small muted" style="margin:8px 0 0">Déjalo sonando y agrega acordes: entran en el siguiente compás. Si el cuadro está vacío, la canción nueva elige los suyos.</p>
  </div>
  <div class="card" style="margin-top:16px"><h3>Riff de entrada <em id="iRiffN"></em></h3>
   <div class="row"><button class="sm" id="iRiffPlay">▶ En bucle</button><select id="iRiffT" aria-label="Tipo de riff"></select><button class="sm" id="iRiffNew">↻ Otro riff</button></div>
@@ -207,6 +221,9 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padd
  <details class="card" id="iLabBox" style="margin-top:16px" open><summary>Laboratorio de hits: por qué funcionaron y cómo usar la idea</summary>
   <p class="small muted">Se copia el mecanismo, no las notas: el riff sale nuevo, en tu tono y sobre tus acordes, y se descartan los que calcarían la melodía de estas referencias.</p><div class="ilab" id="iLab"></div></details>
  <div id="iSecs"></div>
+ <div class="card" style="margin-top:16px"><h3>Solo de guitarra <em>sobre los acordes del coro</em></h3>
+  <div class="row"><button class="sm" id="iSoloPlay">▶ En bucle</button><button class="sm" id="iSoloNew">↻ Otro solo</button></div>
+  <p class="small muted">Entra antes del puente cuando la guitarra solista está encendida, y también contesta a la voz en los silencios. Apágala para hacer tú el solo. Los trastes se cuentan desde el capo.</p><div class="itab" id="iSoloTab"></div></div>
  <div class="card" style="margin-top:16px"><h3>Mástil para improvisar encima</h3><div class="now-info" id="iNow"></div><div class="fbwrap" id="iFb"></div>
   <div class="small muted">Naranja = nota del acorde que suena: termina ahí tus frases. Gris = nota de paso. Deja una sección en bucle y contesta a la voz en los silencios.</div></div>
  <div class="grid g2" style="margin-top:16px">
@@ -228,7 +245,7 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padd
    <li><b>Modo hit.</b> Un estudio de Nunes, Ordanini y Valsesia sobre el Billboard Hot 100 asoció repetir el coro con llegar más alto en la lista (<a href="https://www.npr.org/2015/01/11/376496332/the-more-the-better-repetition-propels-songs-up-the-charts">NPR</a>). Otro, de Léveillé Gauvin, midió que las intros pasaron de unos 20 segundos a unos 5 entre 1986 y 2015 (<a href="https://news.osu.edu/has-music-streaming-killed-the-instrumental-intro/">Ohio State</a>). Son asociaciones, no garantías: ningún sistema predice un hit.</li>
    <li><b>Melodías que se pegan.</b> Jakubowski y su equipo compararon 100 melodías pegajosas con otras similares: tenían tempo más rápido, un contorno común y algún salto o repetición fuera de lo normal. La "célula que se corea" sigue esa mezcla. <a href="https://www.apa.org/news/press/releases/2016/11/earworms">APA</a></li>
    <li><b>Flamenco.</b> La cadencia andaluza se toca sobre todo "por arriba" (Am G F E) y "por medio" (Dm C Bb A), y la cejilla ajusta esa posición a la voz. <a href="https://revistas.um.es/flamenco/article/download/316591/223331/1082131">Universidad de Murcia</a>. Aquí hay rumba y aire de tangos en 4/4; no hay compás de 12 tiempos (soleá, bulería).</li>
-   <li><b>Tus palabras.</b> La letra se arma con un banco de versos incluido en la página, no con una IA: rima y calza, pero no entiende tu historia. Es un borrador para cambiar.</li>
+   <li><b>Tus palabras.</b> Se reconoce si cada una es persona, cosa o acción y de qué tema hablan, y se cruzan en pares de versos escritos para eso. No es una IA: no entiende tu historia. Para eso está el pedido a Claude.</li>
    <li><b>Dos guitarras, dos capos.</b> Una toca abajo y la otra los mismos acordes con otras formas y el capo más arriba. <a href="https://reverb.com/news/using-capos-and-alternate-tunings-for-depth-with-multiple-guitars">Reverb</a></li>
    <li><b>Práctica común de composición</b> (sin una fuente única): coro más agudo que la estrofa, silencio para respirar en cada verso, motivo repetido con final distinto y formas con cuerdas al aire.</li>
   </ul><p class="small muted">Son hábitos que suelen funcionar, no leyes. Si algo que rompe la regla te gusta más, quédate con eso.</p></details>
@@ -797,7 +814,7 @@ function makeBus(){bus=ctx.createGain();bus.connect(master);bodyF=ctx.createBiqu
 function killAudio(){if(!ctx||!bus)return;const old=bus;try{old.gain.cancelScheduledValues(0);old.gain.setValueAtTime(old.gain.value,ctx.currentTime);old.gain.linearRampToValueAtTime(0,ctx.currentTime+.04);}catch(e){}
  setTimeout(()=>{try{old.disconnect();}catch(e){}},90);makeBus();}
 function ac(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=S.vol;
- const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;master.connect(comp);comp.connect(ctx.destination);
+ const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;master.connect(comp);const lim=ctx.createDynamicsCompressor(),pre=ctx.createGain();pre.gain.value=.72;lim.threshold.value=-5;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.12;comp.connect(pre);pre.connect(lim);lim.connect(ctx.destination);
  makeBus();}
  if(ctx.state==='suspended')ctx.resume();return ctx;}
 const KS=new Map();
@@ -1609,6 +1626,24 @@ const secsOf=so=>so.hit?['Estrofa','Coro','Precoro','Puente']:['Estrofa','Coro',
 
 /* Letras: pares de versos de 8 sílabas métricas. Clave = rima asonante del 2.º verso. */
 const LYR={
+ fiesta:{n:'Fiesta con amigos',v:{
+  eo:['Alguien trajo una guitarra|y otro inventó los versos','Se fue la luz en la sala|y nadie notó el silencio','Llegaron cinco invitados|y salimos más de ciento','Mi vecino tocó el timbre|y se quedó hasta el tercero'],
+  aa:['Corrimos todas las sillas|y el piso se hizo la plaza','El que no sabe la letra|la tararea y la baila','Quedó un zapato en la puerta|y una canción empezada','La cuenta la paga el viernes|y el sábado nos reclama']},
+  h:['Que nadie apague la noche','Una más y nos vamos','Sube, que la noche empieza','Hoy no se duerme nadie'],
+  r:{eo:['mañana no lo recuerdo','todavía no es tan serio','que el cansancio venga luego'],aa:['que se nos hizo mañana','todo el barrio tiene ganas','la noche no tiene tapa']},
+  b:['Cuando se vayan ya todos|quédate a oír la sala','Bajen un poco la música|que quiero verles la cara']},
+ mar:{n:'Mar y cielo abierto',v:{
+  eo:['Dejé las llaves en tierra|y el reloj bajo un madero','La marea trajo un barco|que nadie esperaba en puerto','Contamos siete gaviotas|y un solo pez en el cesto','El sol se fue por la orilla|como quien paga y va lejos'],
+  aa:['Escribí un nombre en la arena|y lo firmó la resaca','Se llenó de sal la ropa|y de horizonte la espalda','El faro cuenta hasta cinco|y vuelve a empezar con calma','Cabía el cielo completo|dentro de un charco de agua']},
+  h:['Déjame donde haya mar','Que me lleve la corriente','Más allá de la orilla','Como el agua, sin prisa'],
+  r:{eo:['donde se acaba el invierno','lo que se va vuelve luego','con la orilla no peleo'],aa:['que el agua no pide nada','todo se va y se levanta','la sal también cura y sana']},
+  b:['Si el viento cambia de idea|yo cambio también de barca','No hay camino que se borre|si lo dibuja el agua']},
+ familia:{n:'Casa y raíces',v:{
+  eo:['La olla suena en la cocina|como si marcara el tiempo','Mi abuela guarda en un frasco|botones, hilo y consejos','En la pared hay tres marcas|de cuando fuimos creciendo','La silla de la ventana|todavía tiene dueño'],
+  aa:['Huele a pan y a ropa limpia|la calle donde jugaba','Mi madre decía poco|pero hablaba con la cara','Éramos ocho en un cuarto|y nunca faltó una manta','El perro duerme en la puerta|y nadie más hace guardia']},
+  h:['Siempre hay un plato de más','Vengo de donde me esperan','La puerta nunca se cierra','Esta casa tiene voz'],
+  r:{eo:['lo que soy viene de lejos','me lo enseñaron con hechos','aquí se vuelve sin miedo'],aa:['lo aprendí mirando y nada','y la luz queda prendada','la raíz no se desata']},
+  b:['Si algún día me hago grande|que quepa en aquella casa','Uno se va muchas veces|y nunca del todo marcha']},
  juego:{n:'Juego y broma',v:{
   eo:['Aposté mi última ficha|y la perdí tan contento','Escondimos los relojes|para ganarle al recreo','Pinté un bigote en la foto|y te reíste primero','Contamos hasta cincuenta|y nadie salió del juego'],
   aa:['Le puse nombre a tu gato|y ahora no me hace falta','Saltamos la misma cuerda|con la calle iluminada','Dijiste que no bailabas|y no soltaste la sala','Cambié la sal por azúcar|y culpé a la más callada']},
@@ -1658,7 +1693,7 @@ const LYR={
   r:{eo:['yo tampoco tengo sueño','cada foco es un secreto','y el asfalto guarda el cuento'],aa:['la guitarra no se apaga','queda un acorde en la sala','hoy la noche está contada']},
   b:['Si me pierdo, no me busquen|dejen prendida la plaza','Todo lo que hacía ruido|se va volviendo palabra']}};
 /* Precoro: sube la tensión antes del gancho */
-const PRE={juego:['Cuento mal del uno al dos|y ya no sé lo que cuento','Tú te escondes, yo te busco|y se me sale la risa'],camino:['Y si me tiemblan las piernas|que tiemblen mientras avanzo','No sé si el plan era bueno|sé que quedarme era malo'],ausencia:['Digo que ya no me importa|y dejo la luz prendida','Cuento hasta diez y respiro|y en el nueve ya te llamo'],
+const PRE={fiesta:['Falta que llegue la gente|y ya no cabe la risa','Uno, dos, y que se caiga|el techo si es que se anima'],mar:['Se acerca, sube, se rompe|y vuelve a tomar impulso','Aguanta el aire un segundo|que ya se levanta el agua'],familia:['Y cuando todo se tuerce|marco el número de siempre','Me sé de memoria el patio|y el ruido de aquella puerta'],juego:['Cuento mal del uno al dos|y ya no sé lo que cuento','Tú te escondes, yo te busco|y se me sale la risa'],camino:['Y si me tiemblan las piernas|que tiemblen mientras avanzo','No sé si el plan era bueno|sé que quedarme era malo'],ausencia:['Digo que ya no me importa|y dejo la luz prendida','Cuento hasta diez y respiro|y en el nueve ya te llamo'],
  amor:['Y cuando busco la puerta|la puerta me lleva a ti','Yo que no creo en la suerte|hoy le compré dos boletos'],oficio:['Y cuando nadie me mira|es cuando más me equivoco','Vuelvo a contar hasta cuatro|y esta vez entro en el uno'],
  ciudad:['Sube el volumen del barrio|baja el volumen del miedo','Y cuando cierran los bares|se abre la noche de veras'],fuego:['Y dale, que sube el aire|y dale, que no me rindo','Dame una vuelta y te digo|dame dos y no respondo'],
  ruido:['Cuenta conmigo hasta cuatro|y después pierde la cuenta','Se acerca, sube, se tensa|y nadie suelta la cuerda']};
@@ -1726,7 +1761,7 @@ function place(sy,g,jit,long){const n=sy.length;if(!n)return[];const N=2*g.G,LS=
 /* ---------- estado y contexto ---------- */
 let SONG=null,IHIST=[];
 const IP={on:false,run:0,timer:null,sec:null};
-const IU={mood:'melancolia',theme:'camino',key:'auto',voz:'medio',surp:.3,hook:'',hum:false,voice:true,perc:false,notes:false,riffT:'auto',hit:true,capo:'auto',g2:false,words:'',kinds:{},pat:'auto'};
+const IU={mood:'melancolia',theme:'auto',key:'auto',voz:'medio',surp:.3,hook:'',hum:false,voice:true,perc:false,notes:false,riffT:'auto',hit:true,capo:'auto',g2:false,words:'',kinds:{},pat:'auto',band:{gtr:true,bajo:true,cajon:true},vol:{gtr:.7,g2:.55,bajo:.75,cajon:.7,bat:.6,palmas:.5,solo:.65,voz:.55},count:true,seedT:''};
 function impCtx(so,fn){const a={key:S.key,mode:S.mode,capo:S.capo,surprise:S.surprise,bpm:S.bpm,pattern:S.pattern},b={boost:COMP.boost,strict:COMP.strict,surprise:COMP.surprise};
  Object.assign(S,{key:so.key,mode:so.mode,capo:0,surprise:so.surp,bpm:so.bpm,pattern:so.pat});Object.assign(COMP,{boost:STYLES[MOODS[so.mood].st].boost,strict:false,surprise:so.surp});
  try{return fn();}finally{Object.assign(S,a);Object.assign(COMP,b);}}
@@ -1787,371 +1822,227 @@ function genLyr(so,only){if(so.words&&so.words.length){if(only!=='post')genWords
  if(!only||only==='p')L.p=rnd(T.b.filter(b=>!L.p||b!==L.p.join('|'))).split('|');}
 
 /* ---------- letra con tus palabras: banco de versos con huecos ---------- */
-/* "tonos|verso". Tonos: j juguetón, r romántico, n nostálgico, s de lucha, * todos */
 const LYK={f:'cosa (la)',m:'cosa (el)',p:'persona',v:'acción',q:'cualidad',x:'frase'},LYKO=['f','m','p','v','q','x'];
 const LYNAMES=new Set('ximena jimena maria maría ana lucia lucía sofia sofía camila valentina daniela andrea carla rosa elena laura paula julia juana diana karla fernanda gabriela mariana alejandra carmen luz isabel jose josé juan luis carlos miguel jorge pedro diego mateo daniel david andres andrés jefferson kevin marco pablo'.split(' ').filter(x=>!['luz','rosa'].includes(x)));
 const LYNV=new Set('mar lugar bar azar collar hogar mujer ayer placer taller poder amanecer par altar pesar celular militar alquiler pilar bazar solar lunar'.split(' '));
 const LYFEM=new Set('mano noche calle gente muerte suerte sangre nube llave luz voz flor paz cruz piel sal red foto moto radio tarde clase nieve fe leche mente fuente frente torre sed miel cárcel imagen hambre mujer señal vez raíz verdad libertad amistad ciudad'.split(' '));
 const LYMAS=new Set('día mapa problema tema sistema planeta poema drama clima idioma fantasma cometa tranvía sofá papá'.split(' '));
 const LYQ=new Set('triste feliz loco loca solo sola libre fuerte lindo linda bonito bonita cansado cansada perdido perdida enamorado enamorada contento contenta tranquilo tranquila dormido dormida despierto despierta valiente débil'.split(' '));
-function lyKind(w){const l=w.toLowerCase();if(/\s/.test(w))return 'x';if(LYNAMES.has(l)||/[A-ZÁÉÍÓÚÑ]/.test(w))return 'p';if(LYQ.has(l)||/(oso|osa|ando|iendo|yendo)$/.test(l)&&l.length>5)return 'q';
+const FAMK=/^(mamá|papá|madre|padre|abuel[oa]|herman[oa]|hij[oa]|t[ií][oa]|prim[oa]|novi[oa]|espos[oa]|amig[oa]|mami|papi|suegr[oa]|jef[ea]|profe)$/i;
+function lyKind(w){const l=w.toLowerCase();if(/\s/.test(w))return 'x';if(FAMK.test(w))return 'p';if(LYNAMES.has(l)||/[A-ZÁÉÍÓÚÑ]/.test(w))return 'p';if(LYQ.has(l)||/(oso|osa|ando|iendo|yendo)$/.test(l)&&l.length>5)return 'q';
  if(/([aei]r|ír)$/.test(l)&&!LYNV.has(l))return 'v';const s=l.replace(/s$/,'');if(LYFEM.has(l)||LYFEM.has(s)||LYFEM.has(l.replace(/es$/,'')))return 'f';if(LYMAS.has(l)||LYMAS.has(s))return 'm';return /(a|ión|iones|dad|dades|tud|ez)$/.test(s)||/as$/.test(l)?'f':'m';}
-const LYT={
-n:`*|todo empezó con {un}
-*|me quedé pensando en {el}
-*|sigo buscando {el}
-*|cabe la vida en {un}
-jr|yo te regalo {un}
-*|no era más que {un}
-*|vuelvo otra vez a {el}
-ns|esto lo aprendí de {el}
-*|dame solo {un}
-jr|contigo hasta {el}
-*|te escribo desde {el}
-s|no me rindo por {un}
-*|y me quedé con {el}
-jr|con {un} me robaste el corazón
-j|entre {un} y otra más pierdo la razón
-*|de {un} nació esta canción
-n|guardo {el} en un cajón
-j|con {un} se arma la fiesta
-n|busco {el} y nadie contesta
-s|{el} me enseñó lo que cuesta
-j|tráete {el} que empieza la noche
-r|por {el} te pienso de noche
-*|hablo de {el} con la luna
-j|con {un} y un poco de fortuna
-n|me dejaste {el} y un adiós
-r|{el} es solo de los dos
-*|con {un} aprendí a volar
-s|con {el} a cuestas vuelvo a empezar
-n|{un} me hizo recordar
-j|con {un} te pones a bailar
-r|cambio {el} por tu mirada
-n|entre {el} y la madrugada
-s|hice de {un} mi casa
-j|con {un} todo pasa
-r|te cambio {el} por un beso
-n|sin {el} ya no regreso
-s|pago por {el} su precio
-*|por {un} me quedo contigo
-n|solo {el} fue mi testigo
-s|hice de {el} mi camino
-r|traigo {el} aquí conmigo
-j|me río de {el} y sigo
-*|yo con {el} y tú sin prisa
-r|cambio {el} por tu sonrisa
-j|con {un} me muero de risa
-n|se fue {el} con la brisa
-*|por {el} pregunto a la gente
-s|voy con {el} contra la corriente
-r|pienso en {el} y vas en mi mente
-s|vengo de {el} y no me escondo
-n|guardo {el} en lo más hondo
-j|traje {un} para la memoria
-*|de {un} se hace una historia
-r|dejas {el} en mi boca
-j|con {un} la noche es loca
-*|hoy {el} vuelve a mi puerta
-n|tengo {el} y una herida abierta
-s|con {el} dejo la puerta abierta
-j|{un} y la vida es buena
-r|{un} bajo la luna llena
-n|{el} me quita la pena`,
-v:`*|yo solo quiero {v}
-jr|vamos juntos a {v}
-*|nadie nos quita {v}
-*|contigo aprendí a {v}
-n|ya se me olvidó {v}
-*|hoy me dieron ganas de {v}
-s|yo no nací sin {v}
-jr|ven, que vamos a {v}
-n|cómo quisiera {v}
-s|me cansé de no {v}
-*|si se trata de {v}
-j|{v} hasta que salga el sol
-r|{v} contigo es lo mejor
-s|{v} aunque queme el sol
-n|{v} para olvidar el dolor
-*|vuelvo a {v} como el primer día
-j|{v} hasta que sea de día
-r|{v} contigo toda la vida
-s|{v} también es otra salida
-n|de tanto {v} se nos fue la vida
-*|quiero {v} sin mirar la hora
-j|vamos a {v} que la noche es loca
-r|quiero {v} cerquita de tu boca
-s|toca {v} aquí y ahora
-n|{v} de nuevo y a solas
-j|si vas a {v} no pidas perdón
-*|{v} es también una canción
-r|{v} contigo y perder la razón
-j|{v} descalzos sobre la arena
-n|{v} me quita la pena
-r|{v} contigo a la luna llena
-s|{v} aunque no valga la pena
-*|quiero {v} toda la noche
-j|vamos a {v} y que nadie llore
-*|{v} despacio y sin miedo
-s|{v} con todo lo que tengo
-r|quiero {v} contigo en silencio
-n|{v} como en los viejos tiempos
-j|{v} contigo es mi juego
-*|{v} contigo de madrugada
-r|{v} perdido en tu mirada
-n|{v} solo y no decir nada
-s|{v} sin deberle a nadie nada
-j|{v} es fácil si estás conmigo
-s|{v} sin pedir permiso
-*|{v} me lleva por buen camino`,
-p:`*|esta canción es para {p}
-*|yo le canto a {p}
-r|solo pienso en {p}
-n|dónde estarás, {p}
-j|todo es culpa de {p}
-jr|ven a bailar, {p}
-n|no me olvides, {p}
-s|esto va por {p}
-r|quédate un rato, {p}
-*|dime la verdad, {p}
-*|{p}, escucha mi canción
-r|{p}, me robaste el corazón
-j|{p}, tú tienes la razón
-n|{p}, te debo un perdón
-j|{p}, no te vayas todavía
-r|{p}, contigo es de día
-n|{p}, te pienso todavía
-*|{p}, vamos a volar
-j|{p}, sal a bailar
-r|{p}, no dejes de mirar
-s|{p}, no vamos a parar
-n|{p}, te vuelvo a recordar
-j|{p}, la noche está buena
-r|{p}, bajo la luna llena
-n|{p}, contigo no hay pena
-*|{p}, abre la puerta
-j|{p} se ríe y se suelta
-*|{p}, esta es nuestra hora
-r|{p}, la noche te nombra
-n|{p}, la casa está sola
-j|{p}, tremenda historia
-*|{p}, camina conmigo
-r|{p}, me quedo contigo
-j|{p} me mira y me río
-s|{p}, seguimos vivos
-r|{p}, me ganó tu mirada
-n|{p}, no me dijiste nada
-j|{p}, no pasa nada
-r|{p}, dame un beso
-n|{p}, yo no te miento
-s|{p}, llegó el momento
-j|{p}, esto es un juego
-*|{p}, quédate esta noche
-r|{p}, repito tu nombre
-s|{p}, que nadie nos borre`,
-q:`*|así me quedo, {q}
-n|otra vez me ves {q}
-*|y sigo {q}
-j|toda la noche {q}
-r|contigo siempre {q}
-s|salgo a la calle {q}
-n|voy {q} por la ciudad
-*|sigo {q}, esa es la verdad
-j|ando {q} y con ganas de más
-r|me dejas {q} si te vas
-*|ando {q} toda la noche
-s|sigo {q} y nadie me rompe
-n|sigo {q} y no digo nada
-r|ando {q} por tu mirada
-j|ando {q} de madrugada
-s|voy {q} por mi camino
-*|ando {q} y es mi destino
-j|ando {q} y me río
-*|ando {q} desde aquel día
-s|voy {q} y sigo todavía
-n|quedo {q} con mi dolor
-r|ando {q} por tu amor
-s|voy {q} bajo el sol
-*|sigo {q} a deshora
-j|ando {q}, vaya historia
-*|sigo {q}, sigo cuerdo
-n|ando {q} por tu recuerdo
-s|sigo {q} y no me quiebro
-j|ando {q} por la vereda
-n|sigo {q} con mi pena`,
-x:`*|{x}
-*|te lo digo así: {x}
-*|y lo vuelvo a decir: {x}
-j|{x}, me dijo la luna
-n|{x}, me dijiste un día
-*|{x}, dice esta canción
-*|{x}, lo digo sin miedo
-r|{x}, me dice tu boca
-s|{x}, y no digo más
-*|{x}, y no pasa nada
-j|{x}, y me muero de risa
-n|{x}, y guardo la pena
-s|{x}, y sigo mi camino
-r|{x}, repito en la noche`,
-z:`j|y que se entere el vecino
-s|yo mismo me hice el camino
-n|se me perdió el camino
-r|contigo encontré mi sitio
-j|perdí la cuenta y el ritmo
-s|caí mil veces y sigo
-*|la noche camina conmigo
-j|que se nos haga de día
-s|mañana será otro día
-n|y la casa está vacía
-r|eres mi mejor melodía
-*|así se canta la vida
-j|que empiece ya la alegría
-n|hoy me duele todavía
-j|y la calle se despierta
-s|dejo la puerta abierta
-n|y nadie toca la puerta
-r|contigo la vida es buena
-*|la guitarra me acompaña
-j|y que nos den la mañana
-r|se me nota en la mirada
-n|ya no queda casi nada
-s|de la nada hice mi casa
-*|con la voz de madrugada
-j|si nos caemos, no pasa nada
-s|el que madruga no se cansa
-j|súbele a esta canción
-r|se me acelera el corazón
-n|me quedé sin explicación
-s|no le debo a nadie un perdón
-*|que me lleve esta canción
-j|baila, que ya sale el sol
-n|se me fue apagando la voz
-r|solo quedamos los dos
-s|me levanto con el sol
-*|y se me quiebra la voz
-j|la noche acaba de empezar
-s|yo no me pienso rendir jamás
-n|ya no te voy a esperar
-r|contigo me quiero quedar
-*|nadie nos va a parar
-s|de cero vuelvo a empezar
-j|tú solo déjate llevar
-n|cuánto me cuesta olvidar
-r|te pienso cada vez más
-j|nos queda cuerda para rato
-s|vengo de barrio y trabajo
-n|se nos fue pasando el año
-r|quiero dormir a tu lado
-*|voy cantando paso a paso
-j|esto se pone bravo
-n|quedó tu nombre en mis manos
-s|todo lo hice con mis manos
-*|que la noche va despacio
-j|al final todo es un juego
-s|yo no le tengo miedo al miedo
-n|se me hizo largo el invierno
-r|se detiene hasta el tiempo
-*|y me lo canto por dentro
-s|todo lo que soy lo llevo dentro
-r|solo me basta un beso
-n|solo me queda el silencio
-j|que nos alcance el tiempo
-s|nadie me regaló el momento
-j|aquí nadie mira la hora
-r|se me va la vida en tu boca
-n|me quedé hablando a solas
-s|esta es mi vida y es mi hora
-*|que no se acabe la historia
-n|se me gastó la memoria
-j|súbele, que nadie llora
-r|no me sueltes ahora
-s|se cae el que nunca se asoma
-j|que no se acabe la noche
-r|digo bajito tu nombre
-n|qué larga se hace la noche
-s|nadie me cambia el nombre
-*|y la ciudad no responde
-j|échale la culpa a la luna
-r|como tú no hay ninguna
-n|se quedó sola la luna
-s|no espero ninguna fortuna
-j|se nos escapa la risa
-r|me cura tu sonrisa
-n|se la llevó la brisa
-s|voy sin correr, pero deprisa
-*|y la vida va sin prisa
-j|que baile toda la gente
-r|te llevo siempre en mi mente
-n|te me fuiste de repente
-s|remo contra la corriente
-*|cantando frente a la gente
-j|sube el volumen y salte
-r|se me va el alma en el aire
-n|ya no te espera nadie
-s|yo no le copio a nadie
-*|la canción sale a la calle
-j|vamos sin rumbo y sin plan
-r|yo te quiero, ¿para qué más?
-j|la fiesta apenas comenzó
-n|todo lo nuestro se acabó
-r|y tu silencio me habló
-s|nadie por mí lo peleó
-*|así fue como empezó
-j|nadie se va de aquí
-r|yo me quedo junto a ti
-n|algo de mí quedó en ti
-s|todo depende de mí
-*|esto lo canto por mí
-j|una vuelta y otra vez
-r|todo empezó aquella vez
-n|se nos fue el mundo al revés
-s|me levanto cada vez
-*|te lo canto de una vez
-j|ponle salsa y ponle azúcar
-s|la vida se gana en la lucha
-n|ya nadie me escucha
-r|el corazón se desnuda
-*|y que me lleve la música
-j|corre que nos coge el lobo
-s|poco a poco lo hago todo
-n|me quedé mirando el polvo
-r|me perdí dentro de tus ojos
-*|y al final lo canto todo
-s|del suelo saco mi orgullo
-r|mi mundo dentro del tuyo
-n|este silencio es muy tuyo
-j|qué bonito este barullo`};
-const LYB={};Object.entries(LYT).forEach(([k,s])=>LYB[k]=s.split('\n').map(l=>{const i=l.indexOf('|');return {tn:l.slice(0,i),t:l.slice(i+1)};}));
-const WTONE={juego:'j',ciudad:'j',amor:'r',camino:'n',ausencia:'n',fuego:'s',ruido:'s',oficio:'s'};
 function wParse(raw,kinds={}){raw=String(raw||'').trim();if(!raw)return [];const parts=/[,;\n]/.test(raw)?raw.split(/[,;\n]+/):raw.split(/\s+/),seen=new Set();
  return parts.map(x=>x.trim().replace(/[{}\[\]<>|]/g,'')).filter(x=>x&&/\p{L}/u.test(x)&&!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase())).slice(0,8).map(x=>{const k=kinds[x.toLowerCase()]||lyKind(x);
   return {w:k==='p'?x[0].toUpperCase()+x.slice(1):k==='x'?x:x.toLowerCase(),k};});}
 function lyFill(t,o){if(!o)return t;const {w,k}=o,pl=/[^aeiouáéíóú]?s$/.test(w)&&!/(és|ás|ós|is|us)$/.test(w)&&w.length>3,f=k==='f';
  const ton=f&&!pl&&/^h?[aá]/i.test(w)&&sylWord(w).k===0;
  const el=pl?(f?'las':'los'):f&&!ton?'la':'el',un=pl?(f?'unas':'unos'):f&&!ton?'una':'un';
- return t.replace(/\{el\}/g,el+' '+w).replace(/\{un\}/g,un+' '+w).replace(/\{[vpqx]\}/g,()=>w).replace(/\bde el /g,'del ').replace(/\ba el /g,'al ');}
-/* plurales: descarta los versos donde la cosa es el sujeto de un verbo en singular */
-const lySubj=t=>/^\{(un|el)\} (me|es|y la vida)|se fue \{el\}|solo \{el\} fue|hoy \{el\} vuelve|dejas \{el\}/.test(t);
+ if(k!=='f'&&k!=='m')return t.replace('{'+k+'}',()=>w).replace('{'+k+'}',()=>w);
+ return t.replace(/\{el\}/g,el+' '+w).replace(/\{un\}/g,un+' '+w).replace(/\{lo\}/g,pl?(f?'las':'los'):f?'la':'lo').replace(new RegExp('\\{'+k+'\\}','g'),()=>w).replace(/\bde el /g,'del ').replace(/\ba el /g,'al ');}
 const lyCap=s=>s.replace(/[a-záéíóúñ]/i,c=>c.toUpperCase());
-const lastW=l=>((l.match(/\p{L}+/gu)||['']).pop()).toLowerCase();
-function wPool(words,tone){const out=[];const add=(b,o)=>b.forEach(x=>{if(o&&/s$/.test(o.w)&&lySubj(x.t))return;const line=lyCap(lyFill(x.t,o)),sy=silabas(line);if(sy.length>11)return;
-   out.push({line,w:o?o.w:null,id:x.t,last:lastW(line),rk:rima(line),v:(x.tn==='*'?.6:x.tn.includes(tone)?1.6:-3)-Math.abs(metric(sy)-8)*1.5});});
- words.forEach(o=>add(LYB[o.k==='f'||o.k==='m'?'n':o.k],o));add(LYB.z,null);return out;}
-/* Reescribe la letra (o una parte) con las palabras de la canción: todas entran antes de repetir alguna */
-function genWords(so,only){const L=so.lyr,ws=so.words,pool=wPool(ws,WTONE[so.theme]||'j'),old=new Set(Object.values(L).flat()),ids={},cnt={},keep=only?Object.entries(L).filter(([k])=>k!==only).flatMap(([,a])=>a):[];
- const has=(l,w)=>new RegExp('(^|[^\\p{L}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}])','iu').test(l);
- ws.forEach(o=>cnt[o.w]=keep.filter(l=>has(l,o.w)).length);pool.forEach(c=>{if(keep.includes(c.line))ids[c.id]=1;});
- const val=(c,main)=>c.v-(ids[c.id]||0)*7-(old.has(c.line)?9:0)+(c.w?(cnt[c.w]?2.4-cnt[c.w]*.8:5):0)+(main&&c.w===main?6:0)+Math.random()*2.4,use=c=>{ids[c.id]=(ids[c.id]||0)+1;if(c.w)cnt[c.w]++;return c.line;};
- const one=(main,not='')=>use(pool.filter(c=>c.last!==not).map(c=>[val(c,main),c]).sort((a,b)=>b[0]-a[0])[0][1]);
- const pair=()=>{const by={};pool.map(c=>[val(c),c]).sort((a,b)=>b[0]-a[0]).forEach(x=>(by[x[1].rk]=by[x[1].rk]||[]).push(x));let best=null;
-  Object.values(by).forEach(g=>{const h=g.slice(0,12);h.forEach((a,i)=>h.forEach((b,j)=>{if(j<=i||a[1].last===b[1].last||a[1].id===b[1].id)return;let v=a[0]+b[0]-(a[1].w&&a[1].w===b[1].w?7:0)-(a[1].line.split(' ')[0]===b[1].line.split(' ')[0]?2:0);if(!best||v>best[0])best=[v,a[1],b[1]];}));});
-  const p=[best[1],best[2]].map(use);return Math.random()<.5?p:p.reverse();};
- const verse=()=>{const a=one(),p=pair(),b=one();return [a,p[0],b,p[1]];};
- if(!only||only==='v1')L.v1=verse();
- if(!only||only==='c'){const h=so.hook||one(ws[0].w),p=pair();L.c=[h,p[0],h,p[1]];}
- if(!only||only==='v2')L.v2=verse();
- if(so.hit&&(!only||only==='pre'))L.pre=pair();
- if(!only||only==='p')L.p=[one(),one()];}
+/* Pares de versos con huecos: clave = palabras que usa (p persona, n cosa, v acción, q cualidad, x frase).
+   Cada línea: rima momento[!]|verso 1|verso 2. Momento: 1 empieza la historia, 2 la gira, * cualquiera. "!" = solo con cosas en singular. */
+const CPT={
+n:`eo1|Todo empezó con {un}|y terminó siendo cierto
+eo1|Traje {un} en el bolsillo|y {lo} gasté en un momento
+eo1|Me encontré {un} en la calle|sin etiqueta y sin dueño
+eo1|La noche trajo {un}|y {lo} dejó en el espejo
+eo2|Ya no pregunto por {el}|pero {lo} busco en silencio
+eo2!|Guardé {el} bajo llave|y se escapó por el techo
+eo*|Con {un} y dos monedas|armé un domingo completo
+eo*|Nadie me explicó {el}|{lo} fui aprendiendo con tiempo
+eo*!|Hablan de {el} en la esquina|como si fuera un secreto
+aa1!|Llegó {un} sin aviso|y se quedó hasta mañana
+aa1|Puse {un} en la mesa|y se hizo grande la casa
+aa1|Buscaba {un} cualquiera|y me encontré tu mirada
+aa2|Dejaste {el} en la silla|y la ventana cerrada
+aa2|Me reí de {el} un día|hoy {lo} tengo en la garganta
+aa2|Si me devuelves {el}|yo te devuelvo la calma
+aa*|Dibujé {un} en el vidrio|y {lo} borró la mañana
+aa*|Cuento {el} y no me creen|pero me sobran palabras
+aa*|Por {un} de la nada|cambié de acera y de cara`,
+v:`eo1|Quise {v} sin permiso|y nadie puso ni un pero
+eo1|Aprendí a {v} contigo|en la mitad de un enero
+eo2|Quién me manda a {v} tanto|si después no tengo sueño
+eo2|Hoy me toca {v} a solas|con la mitad del recuerdo
+eo*|{v} no tiene horario|ni se guarda para luego
+eo*|Me dijeron que {v}|era perder mucho tiempo
+eo*|Vamos a {v} despacio|que el reloj no tiene dueño
+eo*|Tanto {v} en voz baja|y se enteró el barrio entero
+aa1|Salimos a {v} un rato|y nos halló la mañana
+aa1|Dijiste: vamos a {v}|y yo ya estaba en la plaza
+aa2|Si {v} tiene un precio|que me lo cobren mañana
+aa2|Dejé de {v} un tiempo|y me sobraron las ganas
+aa*|{v} como quien respira|sin preguntar cuánto falta
+aa*|Se nos pasó el día entero|en {v} y no hacer nada
+aa*|No sé {v} a medias|o se hace entero o se acaba
+aa*|Con ganas de {v} siempre|aunque la noche se vaya`,
+p:`eo1|{p} llegó sin ruido|y se llevó mi silencio
+eo1|Vi a {p} en la esquina|discutiendo con el viento
+eo2|{p}, si vas a irte|no me lo digas tan serio
+eo2|Le escribí a {p} una carta|y la perdió el mensajero
+eo2|{p} ya no contesta|y yo hago como que entiendo
+eo*|{p} tiene una risa|que se adelanta al recuerdo
+eo*|Dicen que {p} canta|cuando se acaba el concierto
+eo*|Pregunté por {p} al barrio|y me miraron riendo
+aa1|{p} pintó una puerta|donde la pared estaba
+aa1|Le di mi nombre a {p}|y lo anotó en la ventana
+aa1|{p} me dio la mano|y no supe hablar de nada
+aa2|{p} cruzó la calle|y no volteó la mirada
+aa2|Si ves a {p} un día|dile que sigo en la plaza
+aa*|{p} cuenta historias|con los ojos y sin pausa
+aa*|Cuando {p} se ríe|se enciende toda la cuadra
+aa*|Con {p} todo es corto|hasta la noche más larga`,
+q:`eo1|Salí {q} de la casa|y volví con medio sueldo
+eo2|Me viste {q} y callaste|eso también fue un consejo
+eo*|Ando {q} y se me nota|aunque lo niegue el espejo
+eo*|Si me ves {q} en la calle|no me preguntes, te ruego
+aa1|Me quedé {q} en la puerta|con la pregunta en la cara
+aa2|Otra vez me encuentro {q}|y la noche no se acaba
+aa*|Voy {q} por la avenida|y la ciudad me acompaña
+aa*|Dormí {q} y me despierto|con la misma serenata`,
+x:`eo1|Me dijiste: {x}|y se me quedó en el cuerpo
+eo2|Repetiste: {x}|y ya no quedó silencio
+eo*|{x}, lo repito|y me suena siempre nuevo
+aa1|Escribí: {x}|en la pared de la casa
+aa2|{x}, te dije|y no hizo falta más nada
+aa*|{x}, dice el barrio|cuando la noche se alarga`,
+pn:`eo1|{p} me trajo {un}|y me cambió el día entero
+eo1|Entre {p} y {un}|se me perdió un año entero
+eo2|{p} se llevó {el}|y me dejó los recuerdos
+eo*|{p} y yo con {el}|dimos tres vueltas al pueblo
+eo*|Por {un} de {p}|cruzo la ciudad corriendo
+aa1|{p} escondió {el}|debajo de la almohada
+aa1|Vi a {p} con {un}|y se me olvidó la charla
+aa2|{p}, quédate {el}|que a mí no me dice nada
+aa*|{p} le puso a {el}|un nombre y una guitarra
+aa*|Con {el} y con {p}|no me hace falta más plata`,
+pv:`eo1|{p} quería {v}|y yo buscaba un pretexto
+eo1|{p} me enseñó a {v}|sin explicarme los riesgos
+eo2|{p} no quiere {v}|y a mí me sobra el intento
+eo*|{p}, vamos a {v}|mientras se tarda el invierno
+eo*|Si {p} quiere {v}|que no se acabe el momento
+aa1|{p} me invitó a {v}|y llegué tarde a mi casa
+aa1|Salí a {v} con {p}|y la ciudad nos miraba
+aa2|{p}, sin {v} contigo|la tarde se queda larga
+aa*|{v} con {p} es fácil|no hay que explicar las palabras
+aa*|{p} sabe {v}|como quien abre ventanas`,
+nv:`eo1|{v} era {un}|hasta que se puso serio
+eo1!|Quise {v} con {el}|y me ganó por un dedo
+eo2!|De {v} quedó {un}|y el resto lo puso el tiempo
+eo*|Con {un} y con {v}|se arregla cualquier invierno
+eo*|Para {v} sin {el}|mejor me quedo en silencio
+aa1|Salí a {v} con {un}|y no me guardé las cartas
+aa2!|Después de {v}, {el}|no pesa lo que pesaba
+aa*|{v} sin {un}|es como un café sin agua
+aa*|Entre {v} y {el}|se nos pasó la semana
+aa*|Me basta {un} y {v}|para empezar la mañana`,
+l:`eo1|Llegué a {el} de noche|con un abrigo ligero
+eo1|Nos vimos en {el}|sin haber quedado en ello
+eo2|Volví a {el} a buscarte|y me encontré con el viento
+eo2|{el} ya no me espera|pero yo sigo volviendo
+eo*|En {el} nadie pregunta|quién llega ni con qué dueño
+eo*|Dejé mi sombra en {el}|y un par de zapatos viejos
+aa1|Conocí {el} de lejos|como se mira una casa
+aa1|En {el} no había nadie|solo una luz apagada
+aa2|Hoy paso por {el}|y no reconozco nada
+aa2|De {el} guardo una foto|un poco desenfocada
+aa*|{el} tiene un rincón|donde la noche descansa
+aa*|Si me pierdo, que me busquen|en {el}, de madrugada`,
+a:`eo1|{el} me abrió la puerta|sin preguntarme si puedo
+eo1|Nadie me habló de {el}|lo descubrí con el tiempo
+eo2|{el} me dejó de golpe|una ventana y un hueco
+eo2|Se me gastó {el}|como se gasta un cuaderno
+eo*|{el} no cabe en palabras|por eso canto y no cuento
+eo*|Le puse nombre a {el}|para tenerle respeto
+aa1|{el} llegó temprano|y me encontró en la ventana
+aa1|Aprendí de {el}|lo que la escuela callaba
+aa2|Ya no le temo a {el}|que se siente y tome agua
+aa2|Me cobraron {el}|en monedas y a la larga
+aa*|{el} va por la calle|como si fuera su casa
+aa*|Si {el} toca a la puerta|que me encuentre con guitarra`,
+pl:`eo1|{p} me esperó en {el}|con un paraguas abierto
+eo1|Conocí a {p} en {el}|un martes casi desierto
+eo2|{p} se fue de {el}|y se callaron los perros
+eo*|{p} y yo en {el}|gastamos el día entero
+aa1|{p} cruzó {el}|como si nada pasara
+aa1|Llevé a {p} a {el}|y se nos hizo mañana
+aa2|{p}, vuelve a {el}|que todavía hay ventanas
+aa*|{p} camina por {el}|y todo el mundo se aparta`,
+pa:`eo1|{p} me enseñó {el}|sin prometerme lo eterno
+eo2|{p} se llevó {el}|y me dejó los recuerdos
+eo*|{p} conoce {el}|como la palma y los dedos
+aa1|{p} me contó {el}|con la voz casi apagada
+aa2|{p}, déjame {el}|que de lo demás no hay nada
+aa*|Entre {p} y {el}|no me hace falta más nada`,
+lv:`eo1|Salí a {v} en {el}|sin avisarle a mi sueño
+eo2|Ya no hay con quién {v}|y {el} se queda lejos
+eo*|{v} en {el}|es lo mejor que tenemos
+aa1|Fuimos a {v} a {el}|con las monedas contadas
+aa2|Quise {v} en {el}|y no quedaba ni el agua
+aa*|{v} en {el}|hasta que salga mañana`,
+av:`eo1|{v} me trajo {el}|sin preguntarme primero
+eo2|De tanto {v} solo|{el} me sigue de lejos
+eo*|{v} y {el}|no se compran con dinero
+aa1|Quise {v} y {el}|se me sentó en la ventana
+aa2|Dejé de {v} un día|y {el} me reclamaba
+aa*|Hay que {v} con ganas|que {el} después se acaba`,
+pnv:`eo1|{p} quiso {v}|con {un} de por medio
+eo2!|{p} dejó de {v}|y {el} perdió su dueño
+eo*|{p}, {v} contigo|es {un} que yo quiero
+aa1|{p} vino a {v}|y trajo {un} a la casa
+aa2!|{p}, sin {v}|{el} no me hace gracia
+aa*|Quiero {v} con {p}|y {un} de madrugada`};
+/* Gancho del coro y remates (eo / aa) */
+const HKT={l:['Nos vemos en {el}','Llévame hasta {el}','En {el} me quedo'],a:['Que no se acabe {el}','Todo por {el}','{el}, {el}'],pl:['{p}, vamos a {el}','{p} en {el}'],lv:['{v} en {el}','Vamos a {v} en {el}'],av:['{v} hasta {el}'],pa:['{p}, dame {el}'],n:['Dame {un} y me quedo','Todo por {un}','Yo me quedo con {el}','Solo por {un} más'],v:['Yo solo quiero {v}','Vamos a {v}','{v} hasta mañana','Nadie nos quita {v}'],p:['Esta es para {p}','{p}, quédate un rato','{p}, no te vayas','Dime que sí, {p}'],
+ q:['Así me quedo, {q}','Sigo {q}, ¿y qué?'],x:['{x}'],pv:['{p}, vamos a {v}','{p}, ven a {v}'],nv:['{v} con {un}','{v} por {un}']};
+const RMT={l:{eo:['en {el} no hay invierno','si es en {el}, me quedo'],aa:['en {el} no falta nada','y {el} nos esperaba']},a:{eo:['que {el} no tiene dueño','y con {el} me entretengo'],aa:['que {el} no pide nada','porque {el} no se acaba']},n:{eo:['con {un} me mantengo','sin {el} yo no duermo','por {el} sigo despierto'],aa:['con {un} me basta','por {el} se me va el alma','y sin {el} no soy nada']},v:{eo:['que {v} es lo que quiero','y {v} no tiene precio'],aa:['a {v} nadie me gana','que {v} no cuesta nada']},
+ p:{eo:['con {p} no hay invierno','lo sabe {p} y el viento'],aa:['con {p} no falta nada','lo que {p} me cantaba']},q:{eo:['así, {q}, me presento'],aa:['así, {q}, hasta el alba']},x:{eo:[],aa:[]}};
+/* Raíces que delatan de qué hablas: deciden el tema de los versos que completan la letra */
+const TEMAS={juego:/^(brom|jueg|jug|ris|reí|reír|chist|trampa|apuest|apost|payas|carta|dado|niñ|travies|divert|loc[oau])/,fiesta:/^(fiest|bail|danz|cervez|ron$|vino|trag|amig|cumple|noche|sábado|viernes|tamb|cumbia|salsa|perre|disco|celebr|brind|verano|calor)/,
+ amor:/^(amor|amar|amad|quer|bes|abraz|coraz|novi|enamor|cariñ|labio|boca|piel|mirad|ojos|ternur|flor|rosa|dulce|linda|bonit|juntos|caric)/,ausencia:/^(tris|llor|extrañ|olvid|recuerd|record|adiós|soled|sol[oa]$|perd|ausen|dol[oe]r|pena|lágrim|vací|muert|nostalg|foto|ayer|silencio|otoño|invierno|lluvi)/,
+ mar:/^(mar$|playa|ola|sol$|arena|barc|viento|río|lun|estrell|cielo|montañ|árbol|bosque|pájar|agua|isla|lluev|nub|naveg|nad(ar|o$)|pesc|sal$)/,familia:/^(mam|pap|madre|padre|abuel|herman|hij|famil|casa|hogar|cocin|pan$|mesa|sopa|café|barri|infancia|raíz|raíces|perr|gat)/,
+ oficio:/^(trabaj|luch|esfuerz|fall|error|mejor|sueñ|soñ|meta|estudi|aprend|logr|gan|cre(ar|cer)|constru|práctic|disciplin|futur|éxito|dinero|plata|código|program)/,camino:/^(camin|viaj|ruta|carreter|maleta|irse|ir$|part|tren|bus$|pueblo|frontera|mapa|lejos|volver|regres|mochil|libertad|libre|vol(ar|ando)|corr)/,
+ ciudad:/^(ciudad|calle|esquina|semáforo|taxi|moto|metro|edific|asfalto|luces|tráfic|avenida|parque|bar$)/,ruido:/^(rock|grit|rebel|ruido|guitarr|bater|amplific|rabia|romp|golp|fuerza|guerra|punk|poder)/,fuego:/^(fueg|quem|arde|orgull|pasión|sangre|flamenc|gitan|palma|celos|traici|veneno|herid|llama)/};
+function wTheme(ws,def){const n={};ws.forEach((o,i)=>{const hits=o.w.toLowerCase().split(/\s+/);Object.entries(TEMAS).forEach(([k,re])=>{if(hits.some(h=>re.test(h)))n[k]=(n[k]||0)+1+(i===0?.5:0);});if(o.k==='p')n.amor=(n.amor||0)+.3;});
+ const b=Object.entries(n).sort((x,y)=>y[1]-x[1])[0];return b&&b[1]>=.9?b[0]:def;}
+const autoTheme=(ws,mood)=>wTheme(ws,MOODS[mood].th||(ws.some(o=>o.k==='p')?'amor':'camino'));
+/* No todo sustantivo es un objeto: a un lugar se va, un amor no cabe en el bolsillo */
+const LUG=/^(playas?|barrios?|calles?|casas?|ciudad(es)?|pueblos?|mar(es)?|bar(es)?|parques?|plazas?|ríos?|montañas?|bosques?|esquinas?|cocinas?|discotecas?|escuelas?|colegios?|universidad|hospital|iglesia|estadios?|canchas?|caminos?|carreteras?|puertos?|islas?|desiertos?|selvas?|campos?|chacras?|mercados?|cielos?|hotel|cuartos?|habitación|sala|techos?|terrazas?|jardín|jardines|lagos?|lagunas?|puentes?|avenidas?|sierra|costa|cerros?|patios?|oficina|tierra|mundo|luna|sol)$/,
+ ABS=/^(amor(es)?|dolor(es)?|sueños?|noches?|días?|tiempo|vida|muerte|soledad|tristezas?|alegrías?|risas?|miedos?|olvidos?|recuerdos?|silencios?|libertad|esperanzas?|suerte|verdad|mentiras?|celos|pasión|locura|nostalgia|paz|guerra|odio|rabia|calma|felicidad|amistad|juventud|infancia|destino|futuro|pasado|domingos?|lunes|viernes|sábados?|madrugadas?|mañanas?|tardes?|veranos?|inviernos?|otoños?|primaveras?|lluvias?|viento|frío|calor|fe|culpas?|orgullo|envidia|éxito|fracasos?|esfuerzos?|trabajo|fiestas?|música|adiós|distancia|ausencia|deseos?|ganas|hambre|fuego)$/,
+ FAM=/^(mamá|papá|madre|padre|abuel[oa]s?|herman[oa]s?|hij[oa]s?|ti[oa]|tí[oa]s?|prim[oa]s?|novi[oa]|espos[oa]|amig[oa]s?|viej[oa]|mami|papi|suegr[oa]|jefe|jefa|profe|gat[oa]|perr[oa])$/i;
+const wPl=w=>/s$/.test(w)&&!/(és|ás|ós|is|us)$/.test(w),kOf=o=>o.k==='f'||o.k==='m'?(wPl(o.w)?'n':LUG.test(o.w)?'l':ABS.test(o.w)?'a':'n'):o.k,lastW=l=>((l.match(/\p{L}+/gu)||['']).pop()).toLowerCase();
+/* Todas las formas de meter tus palabras en una plantilla: una persona, una cosa y una acción a la vez */
+function wCombos(ws,key){const by=k=>ws.filter(o=>kOf(o)===k);return [...key].reduce((acc,k)=>acc.flatMap(c=>by(k).map(o=>[...c,o])),[[]]);}
+const wFill=(t,c)=>c.reduce((s,o)=>{if(o.k!=='p'||!FAM.test(o.w))return lyFill(s,o);const w=o.w.toLowerCase();return s.replace(/^\{p\},|, \{p\}$/g,m=>m.replace('{p}',w)).replace('{p}','mi '+w);},t);
+const wPlural=c=>c.some(o=>'nla'.includes(kOf(o))&&/s$/.test(o.w)&&!/(és|ás|ós|is|us)$/.test(o.w));
+const CPB={};Object.entries(CPT).forEach(([k,s])=>CPB[k]=s.split('\n').map(l=>{const [h,a,b]=l.split('|');return {r:h.slice(0,2),m:h[2],sg:h[3]==='!',a,b};}));
+function wCoups(ws){const out=[];Object.entries(CPB).forEach(([k,L])=>wCombos(ws,k).forEach(c=>L.forEach(t=>{if(wPlural(c)&&(t.sg||k.includes('l')||k.includes('a')||/era \{un\}|es \{un\}/.test(t.a+t.b)))return;const a=lyCap(wFill(t.a,c)),b=wFill(t.b,c),ma=metric(silabas(a)),mb=metric(silabas(b));if(ma>11||mb>11)return;
+  out.push({l:[a,b],r:t.r,m:t.m,ws:c.map(o=>o.w),id:t.a,v:-Math.abs(ma-8)*.8-Math.abs(mb-8)*.8});})));return out;}
+/* Reescribe la letra (o una parte): tus palabras cuentan la historia y el tema la completa. Todas entran antes de repetirse. */
+function genWords(so,only){const L=so.lyr,ws=so.words,T=LYR[so.theme],pool=wCoups(ws),cnt={},used=new Set(),old=new Set(Object.values(L).flat());
+ const has=(l,w)=>new RegExp('(^|[^\\p{L}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}])','iu').test(l),keep=only?Object.entries(L).filter(([k])=>k!==only).flatMap(([,a])=>a):[];
+ ws.forEach(o=>cnt[o.w]=keep.filter(l=>has(l,o.w)).length);pool.forEach(c=>{if(keep.includes(c.l[1]))used.add(c.id);});
+ const cls=so.cls=only&&so.cls||rnd(['eo','aa']),not=(c,p)=>!p||lastW(c.l[1])!==lastW(p[1]);
+ const val=(c,m)=>c.v+c.ws.reduce((a,w)=>a+(cnt[w]?1.4-cnt[w]*1.1:4.5),0)+(c.m===m?2:c.m==='*'?0:-4)-(used.has(c.id)?12:0)-(old.has(c.l[1])?6:0)+Math.random()*3;
+ const word=(r,m,p)=>{const c=pool.filter(c=>(!r||c.r===r)&&not(c,p)).map(c=>[val(c,m),c]).sort((a,b)=>b[0]-a[0])[0];if(!c)return null;used.add(c[1].id);c[1].ws.forEach(w=>cnt[w]++);return c[1].l;};
+ const theme=(list,p)=>{const o=list.map(x=>x.split('|')).filter(l=>!keep.includes(l[1])&&!used.has(l[1])&&(!p||lastW(l[1])!==lastW(p[1])));const l=rnd(o.filter(x=>!old.has(x[1])).length?o.filter(x=>!old.has(x[1])):o.length?o:list.map(x=>x.split('|')));used.add(l[1]);return l;};
+ const left=()=>ws.filter(o=>!cnt[o.w]).length;
+ const verse=m=>{const a=word(cls,m)||theme(T.v[cls]);const b=left()>(m==='1'?2:0)&&word(cls,'*',a)||theme(T.v[cls],a);return m==='1'||Math.random()<.5?[...a,...b]:[...b,...a];};
+ if(!only||only==='v1')L.v1=verse('1');
+ if(!only||only==='c'){let h=so.hook;if(!h){const o=[];Object.entries(HKT).forEach(([k,t])=>wCombos(ws,k).forEach(c=>t.forEach(x=>{if(wPlural(c)&&/acabe/.test(x))return;const l=lyCap(wFill(x,c)),m=metric(silabas(l));if(m<=11&&!old.has(l))o.push([(c.includes(ws[0])?3:0)+c.length*.7-Math.max(0,m-8)*.8+Math.random()*2.5,l]);})));h=o.length?o.sort((a,b)=>b[0]-a[0])[0][1]:rnd(T.h);}
+  ws.forEach(o=>{if(has(h,o.w))cnt[o.w]++;});const k=cls==='eo'?'aa':'eo',R=[];ws.forEach(o=>RMT[kOf(o)][k].forEach(x=>{if(wPlural([o])&&'la'.includes(kOf(o)))return;const l=wFill(x,[o]);if(metric(silabas(l))<=10&&!has(h,o.w))R.push([l,o.w]);}));
+  const a=shuf(R).sort((x,y)=>cnt[x[1]]-cnt[y[1]])[0],t=shuf(T.r[k]).filter(x=>!a||lastW(x)!==lastW(a[0]));if(a)cnt[a[1]]++;L.c=[h,t[0],h,a?a[0]:t[1]];}
+ if(!only||only==='v2')L.v2=verse('2');
+ if(so.hit&&(!only||only==='pre'))L.pre=left()&&word(null,'*')||theme(PRE[so.theme]);
+ if(!only||only==='p')L.p=left()&&word(null,'2')||theme(T.b);}
+/* Letra pegada: la reparte en las secciones de la canción */
+function lyrImport(so,txt){const sec=[];let cur=null;String(txt).replace(/\r/g,'').split('\n').forEach(r=>{let l=r.replace(/\[([^\]]+)\]/g,(m,c)=>parseChord(c)?'':m).replace(/\*\*|^#+\s*/g,'').trim();const h=l.match(/^[{\[(]?\s*(estrofa|verso|precoro|pre-coro|coro|estribillo|poscoro|post-coro|puente)\b[^\p{L}]*(final)?\s*[}\])]?:?$/iu);
+  if(h){cur={k:h[1].toLowerCase(),l:[]};sec.push(cur);return;}if(!/\p{L}/u.test(l)){if(cur&&!cur.k&&cur.l.length)cur=null;return;}if(!cur){cur={k:'',l:[]};sec.push(cur);}cur.l.push(l.slice(0,90));});
+ const S2=sec.filter(s=>s.l.length),got={},put=(k,l)=>{if(got[k]||!l)return;if(k==='v1'||k==='v2'||k==='c'){const b=l.slice(0,8);while(b.length<4)b.push(b[b.length-(l.length===1?1:2)]||b[0]);if(b.length%2)b.pop();got[k]=b;}else got[k]=l.length%2&&l.length>1?l.slice(0,-1).slice(0,8):l.length===1?[l[0],l[0]]:l.slice(0,8);};
+ const seq=so.hit?['v1','pre','c','v2','p']:['v1','c','v2','p'];S2.forEach(s=>{const k=s.k;put(!k?seq.find(q=>!got[q]):/^(estrofa|verso)/.test(k)?(got.v1?'v2':'v1'):/^pre/.test(k)?'pre':/^pos/.test(k)?'post':k==='puente'?'p':'c',s.l);});
+ if(!so.hit){delete got.pre;delete got.post;}Object.assign(so.lyr,got);return Object.keys(got).length;}
+function lyrPrompt(so){const ws=so.words||[];return `Escribe la letra de una canción original en español.\nPalabras que deben aparecer: ${ws.map(o=>o.w).join(', ')||'(libre)'}.\nTema: ${LYR[so.theme].n}. Estilo: ${MOODS[so.mood].n}, ${so.bpm} BPM, ritmo ${PATTERNS[so.pat].n}.\n${so.hook?`Frase gancho del coro: ${so.hook}\n`:''}\nFormato exacto, cada verso en su línea y cada sección con su título entre llaves:\n{Estrofa} 4 versos\n${so.hit?'{Precoro} 2 versos\n':''}{Coro} 4 versos (el 1 y el 3 son el mismo gancho)\n{Estrofa} 4 versos\n{Puente} 2 versos\n\nReglas: 8 sílabas métricas por verso (máximo 9), rima asonante entre los versos 2 y 4, una sola historia que avanza de la primera estrofa a la segunda y gira en el puente. Imágenes concretas, sin clichés. Responde solo con la letra, sin acordes ni comentarios.`;}
 
 /* ---------- riff ---------- */
 function loc(m,maxS=5){for(let s=maxS;s>=0;s--){const f=m-TUNING[s];if(f>=0&&f<=4)return {s,f};}return null;}
@@ -2213,11 +2104,11 @@ function tabBar(so,b){const G=gridOf(so.pat).G,rows=[5,4,3,2,1,0].map(s=>['e','B
  return cnt.trimEnd()+'\n'+rows.map(r=>r+'|').join('\n');}
 
 /* ---------- crear ---------- */
-function newSong(){const m=MOODS[IU.mood],key=IU.key==='auto'?rnd(m.keys):+IU.key;
- const so={v:1,mood:IU.mood,theme:IU.theme,mode:m.mode,key,hit:IU.hit,capo:0,bpm:m.bpm,pat:PATTERNS[IU.pat]?IU.pat:m.pat,surp:IU.surp,voz:IU.voz,hook:IU.hook.trim(),words:wParse(IU.words,IU.kinds),wtxt:IU.words,plain:{},secs:{},lyr:{}};
- so.capo=so.vcap=IU.capo==='auto'?rnd(m.capo||[2,3,4]):+IU.capo;
- Object.keys(DEG[m.mode]).forEach(id=>{if(Math.random()<.2&&hard({...so,plain:{[id]:1}},id)===0)so.plain[id]=1;});
- secsOf(so).forEach(s=>{genHarm(so,s);genMel(so,s);});genLyr(so);genRiff(so,IU.riffT);return so;}
+function newSong(){const m=MOODS[IU.mood],sd=seedSong(),sa=seedAll(sd),key=sa.length?sd.key:IU.key==='auto'?rnd(m.keys):+IU.key,ws=wParse(IU.words,IU.kinds);
+ const so={v:1,mood:IU.mood,theme:LYR[IU.theme]?IU.theme:autoTheme(ws,IU.mood),mode:sa.length?sd.mode:m.mode,key,hit:IU.hit,capo:0,bpm:m.bpm,pat:PATTERNS[IU.pat]?IU.pat:m.pat,surp:IU.surp,voz:IU.voz,hook:IU.hook.trim(),words:ws,wtxt:IU.words,plain:{},secs:{},lyr:{}};
+ so.capo=so.vcap=IU.capo==='auto'?sa.length?0:rnd(m.capo||[2,3,4]):+IU.capo;
+ Object.keys(DEG[so.mode]).forEach(id=>{if(Math.random()<.2&&hard({...so,plain:{[id]:1}},id)===0)so.plain[id]=1;});
+ secsOf(so).forEach(s=>{const u=s==='Estrofa'?sa.slice(0,4):s==='Coro'?sa.slice(4,8):[];if(u.length===4)so.secs[s]={items:u.map(({pr,...it})=>it)};else genHarm(so,s);genMel(so,s);});genLyr(so);genRiff(so,IU.riffT);return so;}
 function iPush(){if(SONG){IHIST.push(JSON.stringify(SONG));if(IHIST.length>25)IHIST.shift();}}
 function iStore(){try{localStorage.setItem('infa_impro',JSON.stringify({song:SONG,ui:IU}));}catch(e){}}
 function iChange(fn){impStop();iPush();fn(SONG);renderImpro();iStore();}
@@ -2226,12 +2117,91 @@ function iChange(fn){impStop();iPush();fn(SONG);renderImpro();iStore();}
 const PARTS=[['v1','Estrofa 1','Estrofa'],['pre','Precoro','Precoro'],['c','Coro','Coro'],['post','Poscoro','Coro'],['v2','Estrofa 2','Estrofa'],['p','Puente','Puente']];
 const partsOf=so=>PARTS.filter(p=>so.lyr[p[0]]);
 const PKEY=Object.fromEntries(PARTS.map(p=>[p[0],p]));
+const barsOf=(so,k)=>partBars(so,k).map((b,i,a)=>({...b,pk:k,bi:i,bn:a.length}));
 function partBars(so,k){if(k==='riff')return so.riff.bars.map((b,i)=>({c:iChord(so,so.secs[b.sec].items[b.ci]),riff:b.n,ri:i}));
+ if(k==='solo')return soloOf(so).map((b,i)=>({c:iChord(so,so.secs.Coro.items[b.ci]),solo:b.n,oi:i}));
  if(k==='riff2')return partBars(so,'riff').slice(0,2);
  if(k==='fin')return [{c:iChord(so,dress(so,isFlam(so)?'V':iTon(so))),fin:true}];
- const sec=PKEY[k][2],G=gridOf(so.pat).G,L=so.lyr[k],out=[];L.forEach((t,i)=>{const ev=sing(so,sec,i,t,L.length);[0,1].forEach(b=>out.push({c:iChord(so,so.secs[sec].items[(i%2)*2+b]),part:k,line:i,
+ const sec=PKEY[k][2],G=gridOf(so.pat).G,L=so.lyr[k],out=[];L.forEach((t,i)=>{const ev=sing(so,sec,i,t,L.length);[0,1].forEach(b=>out.push({c:iChord(so,so.secs[sec].items[(i%2)*2+b]),part:k,line:i,b2:b===1,
   ev:ev.map((e,j)=>({...e,j})).filter(e=>Math.floor(e.s/G)===b).map(e=>({...e,s:e.s-b*G}))}));});return out;}
-const fullOf=so=>so.hit?['riff2','v1','pre','c','post','v2','pre','c','post','p','c','post','fin']:['riff','v1','c','v2','c','p','c','fin'];
+const fullOf=so=>so.hit?['riff2','v1','pre','c','post','v2','pre','c','post',...(IU.band.solo?['solo']:[]),'p','c','post','fin']:['riff','v1','c','v2','c',...(IU.band.solo?['solo']:[]),'p','c','fin'];
+/* ---------- la banda: cada instrumento tiene su canal y su volumen ---------- */
+const INST={gtr:'Guitarra rítmica',g2:'2ª guitarra (arpegio)',bajo:'Bajo',cajon:'Cajón',bat:'Batería',palmas:'Palmas',solo:'Guitarra solista',voz:'Voz guía'};
+const BANDAS={acustico:['Acústico',['gtr','bajo','cajon','voz']],rock:['Banda completa',['gtr','bajo','bat','solo','voz']],flamenco:['Flamenco',['gtr','bajo','cajon','palmas','solo','voz']],solo:['Solo guitarra',['gtr','voz']],yo:['Yo toco: sin guitarra rítmica',['bajo','cajon','solo']]};
+const bOn=k=>k==='voz'?IU.voice:k==='g2'?IU.g2:!!IU.band[k];
+const bSet=(k,v)=>{if(k==='voz')IU.voice=v;else if(k==='g2')IU.g2=v;else IU.band={...IU.band,[k]:v};};
+const bVol=k=>IU.vol[k]!=null?IU.vol[k]:.7;
+let CH={bus:null};
+function chan(k){if(CH.bus!==bus)CH={bus};if(!CH[k]){const g=ctx.createGain(),f=ctx.createBiquadFilter();g.gain.value=bVol(k)/.7;f.type='lowpass';f.frequency.value=k==='solo'?6800:5200;f.connect(g);g.connect(bus);CH[k]={g,f};}return CH[k];}
+/* Mientras corre fn, todo lo que suena entra por el canal del instrumento */
+function inst(k,fn){if(!bOn(k))return;const c=chan(k),b0=bus,f0=bodyF;bus=c.g;bodyF=c.f;try{fn();}finally{bus=b0;bodyF=f0;}}
+function bassNote(m,t,dur,v=.5){const f=440*Math.pow(2,(m-69)/12),a=ctx.createOscillator(),b=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain(),gb=ctx.createGain();a.type='triangle';b.type='sawtooth';a.frequency.value=b.frequency.value=f;gb.gain.value=.28;
+ lp.type='lowpass';lp.frequency.setValueAtTime(1100,t);lp.frequency.exponentialRampToValueAtTime(320,t+.25);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(v*.45,t+Math.max(.05,dur*.8));g.gain.linearRampToValueAtTime(.0001,t+dur+.03);
+ a.connect(lp);b.connect(gb);gb.connect(lp);lp.connect(g);g.connect(bus);[a,b].forEach(o=>{o.start(t);o.stop(t+dur+.06);});}
+function burst(t,fq,q,v,len,type='bandpass'){const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf();f.type=type;f.frequency.value=fq;f.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f);f.connect(g);g.connect(bus);s.start(t,Math.random()*.2);s.stop(t+len+.02);}
+function cajon(k,t,v=1){if(k==='B'){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(118,t);o.frequency.exponentialRampToValueAtTime(62,t+.09);g.gain.setValueAtTime(.8*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.25);burst(t,380,.8,.22*v,.05);}
+ else if(k==='S'){burst(t,2300,.7,.5*v,.09);burst(t,5200,.6,.22*v,.13);burst(t,620,1.5,.3*v,.05);}else burst(t,1500,.9,.15*v,.04);}
+const clap=(t,v=.3)=>[0,.009,.019].forEach((d,i)=>burst(t+d,1700,1.6,v*(i===2?1:.55),i===2?.09:.015));
+function drum(k,t,v=1){if(k==='k')kick(t,.75*v);else if(k==='s')snare(t,.34*v);else if(k==='h')hat(t,.1*v);else if(k==='o')burst(t,8500,.5,.12*v,.28,'highpass');else if(k==='c')burst(t,6200,.4,.24*v,1.1,'highpass');else if(k==='r')burst(t,2600,3,.24*v,.03);else if(k==='t')cajon('B',t,.8*v);}
+let DRV=null;function soloNote(m,t,dur,drive,from){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=ksBuf(m);if(from){s.playbackRate.setValueAtTime(Math.pow(2,(from-m)/12),t);s.playbackRate.exponentialRampToValueAtTime(1,t+.07);}
+ if(dur>.45){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=5.4;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(.007,t+.4);l.connect(lg);lg.connect(s.playbackRate);l.start(t);l.stop(t+dur+.2);}
+ g.gain.setValueAtTime(drive?.62:.95,t);g.gain.setTargetAtTime(0,t+dur,.06);s.connect(g);if(drive){if(!DRV){DRV=new Float32Array(1024);for(let i=0;i<1024;i++)DRV[i]=Math.tanh((i/511.5-1)*5)*.55;}const w=ctx.createWaveShaper();w.curve=DRV;g.connect(w);w.connect(bodyF);}else g.connect(bodyF);s.start(t);s.stop(t+dur+.5);}
+/* Patrones por ritmo, en tiempos del compás. Bajo: r raíz, 5 quinta, o octava, a acercamiento al acorde que viene */
+const GRV=(()=>{const h=(n,s,k='h')=>[...Array(n)].map((_,i)=>[i*s,k,i%2?.6:1]);
+ const suave={bajo:'0r1.5 1.5r.5 2_5_1.5 3.5a.5',cajon:'0B 1S 1.5g 2.5B 3S 3.5g',bat:[[0,'k'],[2.5,'k',.7],[1,'s'],[3,'s'],...h(8,.5)],palmas:'1 3'},pop={...suave,bajo:'0r1 1.5r.5 2_5_1 3r.5 3.5a.5',cajon:'0B .75g 1S 1.5B 2.5B 3S 3.5g 3.75g',bat:[[0,'k'],[1.5,'k',.8],[2.5,'k',.8],[1,'s'],[3,'s'],...h(8,.5)]};
+ const rock={bajo:'0r.5 .5r.5 1r.5 1.5r.5 2r.5 2.5r.5 3r.5 3.5a.5',cajon:'0B .5g 1S 1.5g 2B 2.5B 3S 3.5g',bat:[[0,'k'],[2,'k'],[2.5,'k'],[1,'s',1.2],[3,'s',1.2],...h(8,.5)],palmas:'1 3'};
+ const rumba={bajo:'0r1.5 1.5_5_1.5 3o.5 3.5a.5',cajon:'0B .5g .75g 1S 1.5B 1.75g 2g 2.5B 3S 3.5g 3.75g',bat:[[0,'k'],[1.5,'k',.8],[3,'k',.8],[1,'r'],[2.5,'r'],[3.5,'r'],...h(16,.25)],palmas:'.5 1 1.5 2.5 3 3.5'};
+ return {balada:suave,basico:suave,arpegio:suave,travis:suave,pop,rock,rockac:rock,rumba,andaluz:rumba,tangos:{...rumba,bajo:'0r1 1r.5 2_5_1 3o.5 3.5a.5',cajon:'0B 1S 1.5g 2S 2.5B 3S 3.5g',palmas:'1 2 3'},
+ reggae:{bajo:'0r.75 1_5_.5 1.5r.5 2r.75 3_5_.5 3.5a.5',cajon:'.5g 1g 2B 2S 2.5g 3.5g',bat:[[2,'k'],[2,'r',1.4],...h(8,.5).map(x=>[x[0],'h',x[0]%1?1.1:.4])],palmas:'2'},
+ huayno:{bajo:'0r.75 1_5_.5 1.5a.5',cajon:'0B .5g .75g 1S 1.5g 1.75g',bat:[[0,'k'],[1,'k',.6],[.5,'s',.5],[.75,'s',.5],[1.5,'s',.7],...h(4,.5)],palmas:'.5 1.5'},
+ vals:{bajo:'0r1 1_5_.8 2o.8',cajon:'0B 1S 1.5g 2S 2.5g',bat:[[0,'k'],[1,'r'],[2,'r'],...h(6,.5)],palmas:'1 2'},
+ balada68:{bajo:'0r1.5 1.5_5_1 2.5a.5',cajon:'0B .5g 1g 1.5S 2g 2.5g',bat:[[0,'k'],[1.5,'s'],[2.5,'k',.6],...h(6,.5)],palmas:'1.5'}};})();
+const gBajo=s=>s.split(' ').map(x=>{const m=x.match(/^([\d.]*?)(_5_|r|o|a)([\d.]+)$/);return [+m[1]||0,m[2],+m[3]];}),gHit=s=>s.split(' ').map(x=>{const m=x.match(/^([\d.]*)([BSg]?)$/);return [+m[1]||0,m[2]];});
+Object.values(GRV).forEach(g=>{if(typeof g.bajo==='string')g.bajo=gBajo(g.bajo);if(typeof g.cajon==='string')g.cajon=gHit(g.cajon);if(typeof g.palmas==='string')g.palmas=gHit(g.palmas).map(x=>x[0]);});
+/* Cuánta fuerza lleva cada parte: la estrofa deja sitio a la voz y el coro abre */
+const FZA={riff:.6,riff2:.6,v1:.65,pre:.8,c:1,post:1,v2:.78,p:.6,solo:1,seed:.85};
+function bandBar(so,b,t,beat,nx){const P=PATTERNS[so.pat],M=P.meter,G=GRV[so.pat]||GRV.balada,z=FZA[b.pk]||.8,hu=()=>.88+Math.random()*.2,at=x=>Math.max(ctx.currentTime,t+x*beat+(x?(Math.random()-.5)*.008:0)),R=c=>33+md(c.root+so.capo-33);
+ if(b.fin){inst('bajo',()=>bassNote(R(b.c),t,2.4,.33));inst('cajon',()=>cajon('B',t));inst('bat',()=>{drum('k',t);drum('c',t);});inst('solo',()=>soloNote(so.capo+[60,61,62,63,64,65,66,67,68,69,70,71].find(m=>md(m)===b.c.root),t+.1,2,false));return;}
+ const end=b.bi===b.bn-1&&b.bn>2,fill=end&&z>=.65,cut=M-1;
+ inst('bajo',()=>{const r=R(b.c),q=b.c.pcs.includes(md(b.c.root+7))?7:b.c.pcs.includes(md(b.c.root+6))?6:7,n=nx?R(nx):r;G.bajo.forEach(([x,d,l])=>{const m=d==='r'?r:d==='o'?r+12:d==='a'?(n===r?r+q-12<31?r+q:r+q-12:n+(n>r?-1:1)*(iScale(so).includes(md(n+(n>r?-1:1)-so.capo))?1:2)):r+q>45?r+q-12:r+q;bassNote(m,at(x),l*beat*.92,(.27+.07*z)*hu());});});
+ inst('cajon',()=>{G.cajon.forEach(([x,k])=>{if(fill&&x>=cut)return;if(z<.7&&k==='g'&&Math.random()<.4)return;cajon(k,at(x),z*hu());});if(fill)[0,.25,.5,.75].forEach((d,i)=>cajon(i%2?'g':'S',at(cut+d),(.6+i*.13)*(i%2?2:1)));});
+ inst('bat',()=>{if(b.bi===0&&z>=1)drum('c',t);G.bat.forEach(([x,k,v=1])=>{if(fill&&x>=cut&&k!=='k')return;if(b.pk==='riff2'||b.pk==='riff'){if(k!=='h')return;}drum(k==='s'&&z<.7?'r':k,at(x),v*z*hu());});if(fill)[0,.25,.5,.75].forEach((d,i)=>drum(i<2?'s':'t',at(cut+d),.6+i*.12));});
+ inst('palmas',()=>G.palmas.forEach(x=>clap(at(x),1.5*z*hu())));
+ const sl=beat*M/gridOf(so.pat).G,dv=MOODS[so.mood].g==='rock';
+ inst('solo',()=>{if(b.solo){let pm=null;b.solo.forEach(n=>{const m=TUNING[n.s]+n.f+so.capo;soloNote(m,t+n.at*sl,Math.max(.09,n.d*sl*.95),dv,n.k&&pm);pm=m;});}
+  /* contestaciones en el silencio que deja la voz */
+  else if(b.ev&&b.line%2===1&&b.line!=null){const g=gridOf(so.pat).G,e=b.ev[b.ev.length-1],s0=e?Math.ceil(e.s+e.d):1;if(b.b2&&g-s0>=2){const B=soloBox(so);let i=Math.floor(B.length*(.35+Math.random()*.35));for(let s=s0,k=0;s<g&&k<4;s++,k++){let n=B[Math.max(0,Math.min(B.length-1,i))];if(s===g-1||k===3)n=B.filter(q=>(nx||b.c).pcs.includes(md(q.m))).reduce((a,q)=>!a||Math.abs(q.m-n.m)<Math.abs(a.m-n.m)?q:a,null)||n;soloNote(n.m+so.capo,t+s*sl,sl*.95,dv);i+=rnd([-1,-1,1,-2]);}}}});}
+/* ---------- solo de guitarra: motivo, respuesta, variación y clímax, dentro de una sola caja ---------- */
+function soloBox(so){const fl=isFlam(so),sc=(fl?SCALES['Frigia dominante (andaluza)']:so.mode==='major'?SCALES['Pentatónica mayor']:MOODS[so.mood].g==='rock'?SCALES.Blues:SCALES['Pentatónica menor']),r=md(so.key+(fl?7:0)),pc=sc.map(i=>md(r+i)),q=so.mode==='major'?md(r+9):r;let p=md(q-4);if(p<2||p>9)p=md(q-9);if(p<2)p+=2;
+ const o=[];for(let s=1;s<6;s++)for(let f=p;f<=p+3+(fl?1:0);f++){const m=TUNING[s]+f;if(pc.includes(md(m))&&!o.some(x=>x.m===m))o.push({s,f,m});}return o.sort((a,b)=>a.m-b.m);}
+function genSolo(so){const G=gridOf(so.pat).G,B=soloBox(so),n=B.length,c=so.secs.Coro.items.map(i=>iChord(so,i)),RT=G===6?[[0,1,2,3],[0,2,3,4],[0,1,3,4,5]]:[[0,1,2,3,4],[0,2,3,4,6],[0,3,4,5,6],[0,1,2,4,6],[1,2,3,4,6]],EN=G===6?[[0,2],[0,1,3]]:[[0,2,3],[0,3],[0,1,2,4]];
+ const ra=rnd(RT),rb=rnd(EN),ct=(ch,i)=>{let b=i,d=99;B.forEach((x,j)=>{if(ch.pcs.includes(md(x.m))&&Math.abs(j-i)<d){d=Math.abs(j-i);b=j;}});return b;},mv=[...Array(5)].map(()=>rnd([1,1,-1,-1,2,-2]));let i=Math.floor(n*.4);const bars=[];
+ for(let b=0;b<8;b++){const ch=c[b%4],last=b===7,top=b===5||b===6;let R=last?[0,2,G/2]:b%2?rb:ra;if(top)R=G===6?[0,1,2,3,4,5]:[0,1,2,3,4,5,6,7];if(b===4)i=Math.floor(n*.55);if(top)i=Math.max(i,Math.floor(n*.6));
+  let N=R.map((at,k)=>{if(k===0||at===G/2)i=ct(ch,i);else{i+=top?(b===5?rnd([1,1,-1]):rnd([-1,-1,1])):mv[k%5]*(b%2?-1:1);if(i<0)i=1;if(i>n-1)i=n-2;}if(k===R.length-1)i=ct(last?iChord(so,{id:isFlam(so)?'V':iTon(so)}):ch,i);return {...B[i],at};});
+  N=N.filter((x,k)=>!k||x.m!==N[k-1].m||x.at===G/2||k===N.length-1);
+  N.forEach((x,k)=>{x.d=(k+1<N.length?N[k+1].at:G)-x.at;const p=N[k-1];if(p&&k%2&&p.s===x.s&&p.f!==x.f&&x.at-p.at<=1)x.k=x.f>p.f?'h':'p';});bars.push({ci:b%4,sec:'Coro',n:N.map(({s,f,at,d,k})=>k?{s,f,at,d,k}:{s,f,at,d})});}
+ return bars;}
+const soloSig=so=>[so.key,so.mode,so.mood,so.pat,JSON.stringify(so.secs.Coro.items.map(i=>[i.id,i.off,i.type]))].join();
+function soloOf(so){const g=soloSig(so);if(!so.solo||so.solo.g!==g)so.solo={g,bars:genSolo(so)};return so.solo.bars;}
+
+/* ---------- tus acordes: escribes o tocas uno y se predicen los que siguen ---------- */
+const sParse=()=>String(IU.seedT||'').split(/[\s,|]+/).map(parseChord).filter(Boolean).slice(0,8);
+function seedSong(){const m=MOODS[IU.mood],ch=sParse();let key=IU.key==='auto'?m.keys[0]:+IU.key,mode=m.mode;if(ch.length){const k=detectKey(ch).filter(x=>m.g!=='flam'||x.mode==='minor')[0];key=k.k;mode=k.mode;}
+ const so={mood:IU.mood,mode,key,hit:false,capo:IU.capo==='auto'?0:+IU.capo,bpm:SONG?SONG.bpm:m.bpm,pat:PATTERNS[IU.pat]?IU.pat:SONG&&SONG.mood===IU.mood?SONG.pat:m.pat,surp:IU.surp,plain:{},secs:{}};so.user=ch.map(c=>toItem(c,key,mode));return so;}
+let PRED={k:null,ids:[]};
+function seedAll(so,again){const u=so.user;if(!u.length)return [];const n=u.length>4?8:4,k=[IU.seedT.trim(),so.key,so.mode].join('|');if(again||PRED.k!==k){let c=u[u.length-1].id;const r=[];impCtx(so,()=>{while(u.length+r.length<n){const lastOne=u.length+r.length===n-1;let o=nextOptions(c).filter(x=>x.id!==c&&hard(so,x.id)<2);if(lastOne){const t=o.filter(x=>x.id!==u[0].id&&rowW(x.id,u[0].id)>=.2);if(t.length)o=t;}o=o.slice(0,4);if(!o.length)break;const s=o.reduce((a,x)=>a+x.p,0);o.forEach(x=>x.p/=s);c=sample(o);r.push(c);}});PRED={k,ids:r};}
+ return [...u,...PRED.ids.map(id=>({id,pr:1}))];}
+function seedBars(so){return seedAll(so).map((it,i,a)=>({c:iChord(so,it),pk:'seed',bi:i,bn:a.length,si:i}));}
+function renderSeed(){const so=seedSong(),all=seedAll(so),fl=x=>x.name;if(document.activeElement!==$('iSeed'))$('iSeed').value=IU.seedT;
+ $('iSeedV').innerHTML=all.length?all.map((it,i)=>{const c=iChord(so,it);return `<button class="chip${it.pr?' pr':''}" data-c="${i}" title="${it.pr?'Predicho: toca para dejarlo fijo':'Tuyo'}"><div class="nm">${esc(fl(c))}</div><div class="rn">${it.pr?'predicho':'tuyo'}</div><div class="md">${chordSVG(c.fr,c.root,64)}</div></button>`;}).join(''):'<span class="small muted" style="padding:6px">Elige el primero abajo o escríbelo arriba.</span>';
+ const lim=so.user.length>=8,u=so.user,o=lim?[]:impCtx(so,()=>nextOptions(u.length?u[u.length-1].id:'START')).filter(x=>DEG[so.mode][x.id]).slice(0,6);
+ $('iSeedO').innerHTML=(lim?'<span class="small muted">Ya tienes 8: 4 para la estrofa y 4 para el coro.</span>':`<span class="small muted">${u.length?'Puede seguir:':'Para empezar:'}</span>`)+o.map(x=>`<button class="sm" data-n="${esc(iChord(so,{id:x.id}).name)}">${esc(iChord(so,{id:x.id}).name)} <span class="muted">${Math.round(x.p*100)}%</span></button>`).join('');
+ $('iSeedK').textContent=u.length?`Tono probable: ${nn(so.key,iFlat(so))}${so.mode==='major'?' mayor':' menor'}. ${u.length>4?'Los 4 primeros van a la estrofa y los otros 4 al coro.':'Van a la estrofa; el coro y el resto se componen a partir de ellos.'}`:'';
+ ['iSeedPlay','iSeedAlt','iSeedDel','iSeedGo'].forEach(i=>$(i).disabled=!u.length);$('iSeedPlay').textContent=IP.on&&IP.sec==='seed'?'■ Detener':'▶ Tocar con la banda';}
+function seedSet(t){IU.seedT=t;iStore();renderSeed();if(!sParse().length&&IP.on&&IP.sec==='seed')impStop();}
+function renderBand(){$('iBand').innerHTML=Object.entries(INST).map(([k,n])=>`<div class="mx"><button class="sm${bOn(k)?' on':''}" data-b="${k}" aria-pressed="${bOn(k)}">${n}</button><input type="range" min="0" max="1" step="0.05" value="${bVol(k)}" data-v="${k}" aria-label="Volumen: ${n}"></div>`).join('');
+ const s=Object.keys(INST).filter(bOn).join();$('iBands').innerHTML=Object.entries(BANDAS).map(([k,[n,l]])=>`<button class="sm${Object.keys(INST).filter(x=>l.includes(x)).join()===s?' on':''}" data-p="${k}">${n}</button>`).join('');}
+
 /* ---------- segunda guitarra: mismos acordes, otro capo y otras formas ---------- */
 function g2Chord(so,c,cap){const root=md(c.root+so.capo-cap),b={m7:'m',maj7:'',add9:'','7':'7'}[c.type];let best=null;
  for(const t of [c.type,b]){if(t==null)continue;const v=voicings(root,t)[0];if(!v)continue;const h=(isBarre(v.fr)||v.fr.some(f=>f>4)?1:0);const o={root,type:t,fr:v.fr,h,name:nn(root,defFlat(root,t))+t};if(!best||h<best.h)best=o;}return best;}
@@ -2241,26 +2211,28 @@ let G2M={};function g2Capo(so){const cs=secsOf(so).flatMap(s=>so.secs[s].items.m
 
 /* ---------- reproductor propio (no toca el Jam ni el Compositor) ---------- */
 function impStop(){if(!IP.on)return;IP.on=false;IP.run++;clearInterval(IP.timer);killAudio();document.querySelectorAll('#tab-impro .now').forEach(e=>e.classList.remove('now'));IP.sec=null;impBtns();updStop();}
-function impPlay(k){const same=IP.on&&IP.sec===k;stopAll();if(same)return;ac();const seq=k==='all'?fullOf(SONG).flatMap(p=>partBars(SONG,p)):partBars(SONG,k);
- Object.assign(IP,{on:true,sec:k,run:IP.run+1,i:0,next:ctx.currentTime+.12,seq,loop:k!=='all'});IP.timer=setInterval(impTick,40);impTick();impBtns();updStop();}
+function impPlay(k){const same=IP.on&&IP.sec===k;stopAll();if(same)return;ac();const seq=k==='seed'?seedBars(seedSong()):k==='all'?fullOf(SONG).flatMap(p=>barsOf(SONG,p)):barsOf(SONG,k);if(!seq.length)return;
+ const s0=k==='seed'?seedSong():SONG,cb=60/s0.bpm,ce=IU.count?PATTERNS[s0.pat].meter*(PATTERNS[s0.pat].meter===2?2:1):0;for(let i=0;i<ce;i++)click(ctx.currentTime+.12+i*cb,i===0);
+ Object.assign(IP,{on:true,sec:k,run:IP.run+1,i:0,next:ctx.currentTime+.12+ce*cb,seq,loop:k!=='all'});IP.timer=setInterval(impTick,40);impTick();impBtns();updStop();}
 function impAt(t,run,fn){uiAt(t,()=>{if(IP.on&&IP.run===run)fn();});}
-function impTick(){const so=SONG,P=PATTERNS[so.pat],G=gridOf(so.pat).G,run=IP.run;
- while(IP.on&&IP.next<ctx.currentTime+.2){if(IP.i>=IP.seq.length){if(IP.loop)IP.i=0;else{if(ctx.currentTime>IP.next-.05)impStop();return;}}
+function impTick(){const seed=IP.sec==='seed',so=seed?seedSong():SONG,P=PATTERNS[so.pat],G=gridOf(so.pat).G,run=IP.run;
+ while(IP.on&&IP.next<ctx.currentTime+.2){if(seed){IP.seq=seedBars(so);if(!IP.seq.length){impStop();return;}}if(IP.i>=IP.seq.length){if(IP.loop)IP.i=0;else{if(ctx.currentTime>IP.next-.05)impStop();return;}}
   const b=IP.seq[IP.i++],t=IP.next,beat=60/so.bpm,sl=beat*P.meter/G,sd=beat/P.sub;
-  if(b.fin)strum(b.c.fr,t,'D',.7,3,so.capo);
-  else if(b.riff)b.riff.forEach(n=>pluck(TUNING[n.s]+n.f+so.capo,t+n.at*sl,n.k||n.q?.5:.82,n.q?sl*.55:sl*3));
-  else P.steps.forEach((e,i)=>playStep(e,b.c.fr,t+i*sd,sd,so.capo));
-  const cp2=IU.g2&&!b.fin&&!b.riff?g2Capo(so):null;if(cp2!=null){const v=g2Chord(so,b.c,cp2),U=[1,2,3,4,5].filter(s=>v.fr[s]>=0).slice(-4),n=P.meter*2;for(let i=0;i<n;i++){const s=U[[0,2,1,3,2,1,3,2][i%8]%U.length];pluck(TUNING[s]+v.fr[s]+cp2,t+i*beat/2,.36,beat*1.4);}}
-  if(IU.perc&&!b.fin)for(let q=0;q<P.meter;q++){if(q===0||(P.meter===4&&q===2))kick(t+q*beat,.6);else snare(t+q*beat,.18);hat(t+(q+.5)*beat,.06);}
-  if(b.ev)b.ev.forEach(e=>{if(IU.voice)leadNote(e.m+so.capo,t+e.s*sl,Math.max(.1,e.d*sl*.95));
+  const nb=IP.seq[IP.i]||(IP.loop?IP.seq[0]:null);
+  inst('gtr',()=>{if(b.fin)strum(b.c.fr,t,'D',.7,3,so.capo);
+   else if(b.riff)b.riff.forEach(n=>pluck(TUNING[n.s]+n.f+so.capo,t+n.at*sl,n.k||n.q?.5:.82,n.q?sl*.55:sl*3));
+   else P.steps.forEach((e,i)=>playStep(e,b.c.fr,t+i*sd,sd,so.capo));});
+  const cp2=!seed&&IU.g2&&!b.fin&&!b.riff?g2Capo(so):null;if(cp2!=null)inst('g2',()=>{const v=g2Chord(so,b.c,cp2),U=[1,2,3,4,5].filter(s=>v.fr[s]>=0).slice(-4),n=P.meter*2;for(let i=0;i<n;i++){const s=U[[0,2,1,3,2,1,3,2][i%8]%U.length];pluck(TUNING[s]+v.fr[s]+cp2,t+i*beat/2,.5,beat*1.4);}});
+  bandBar(so,b,t,beat,nb&&nb.c);
+  if(b.ev)b.ev.forEach(e=>{inst('voz',()=>leadNote(e.m+so.capo,t+e.s*sl,Math.max(.1,e.d*sl*.95)));
    impAt(t+e.s*sl,run,()=>{document.querySelectorAll('.isy.now').forEach(x=>x.classList.remove('now'));const el=document.querySelector(`.isy[data-e="${b.part}-${b.line}-${e.j}"]`);if(el)el.classList.add('now');});});
-  impAt(t,run,()=>{document.querySelectorAll('.iln.now,.itab .now').forEach(x=>x.classList.remove('now'));const el=b.riff?document.querySelector(`.itab [data-b="${b.ri}"]`):document.querySelector(`.iln[data-l="${b.part}-${b.line}"]`);if(el)el.classList.add('now');impFb(b.c);});
+  impAt(t,run,()=>{document.querySelectorAll('.iln.now,.itab .now,#iSeedV .now').forEach(x=>x.classList.remove('now'));const el=seed?document.querySelector(`#iSeedV [data-c="${b.si}"]`):b.solo?document.querySelector(`#iSoloTab [data-b="${b.oi}"]`):b.riff?document.querySelector(`.itab [data-b="${b.ri}"]`):document.querySelector(`.iln[data-l="${b.part}-${b.line}"]`);if(el)el.classList.add('now');impFb(b.c,so);});
   IP.next+=b.fin?3:beat*P.meter;}}
-function impBtns(){$('iPlay').textContent=IP.on&&IP.sec==='all'?'■ Detener':'▶ Canción completa';$('iRiffPlay').textContent=IP.on&&IP.sec==='riff'?'■ Detener':'▶ En bucle';
+function impBtns(){$('iPlay').textContent=IP.on&&IP.sec==='all'?'■ Detener':'▶ Canción completa';$('iSoloPlay').textContent=IP.on&&IP.sec==='solo'?'■ Detener':'▶ En bucle';$('iSeedPlay').textContent=IP.on&&IP.sec==='seed'?'■ Detener':'▶ Tocar con la banda';$('iRiffPlay').textContent=IP.on&&IP.sec==='riff'?'■ Detener':'▶ En bucle';
  document.querySelectorAll('#iSecs [data-a=play]').forEach(b=>b.textContent=IP.on&&IP.sec===b.dataset.k?'■ Detener':'▶ En bucle');}
 
 /* ---------- vista ---------- */
-function impFb(c){const so=SONG,k=so.capo,fl=isFlam(so),nm=fl?'Frigia dominante (andaluza)':so.mode==='major'?'Pentatónica mayor':MOODS[so.mood].g?'Blues':'Pentatónica menor',r=md(so.key+k+(fl?7:0));
+function impFb(c,so=SONG){const k=so.capo,fl=isFlam(so),nm=fl?'Frigia dominante (andaluza)':so.mode==='major'?'Pentatónica mayor':MOODS[so.mood].g?'Blues':'Pentatónica menor',r=md(so.key+k+(fl?7:0));
  $('iFb').innerHTML=fretboardSVG({root:r,scale:SCALES[nm],chord:c.pcs.map(p=>md(p+k)),labels:'note',capo:k,win:null,flat:iFlat(so,k)});
  $('iNow').innerHTML=`Suena <b>${iSound(so,c)}</b> · escala <b>${nn(r,iFlat(so,k))} ${nm.toLowerCase()}</b>`;}
 const humOf=(o,j,n)=>j===n-1?'oh':o.st?'na':'ra';
@@ -2277,16 +2249,17 @@ function renderImpro(){const so=SONG;if(!so)return;const m=MOODS[so.mood],k=so.c
  fillSel($('iPat'),[['auto','El del estilo'],...Object.entries(PATTERNS).map(([q,v])=>[q,v.n])],PATTERNS[IU.pat]?IU.pat:'auto');if(document.activeElement!==$('iWords'))$('iWords').value=IU.words;iChips();
  $('iTheme').value=IU.theme;$('iVoz').value=IU.voz;$('iSurp').value=IU.surp;if(document.activeElement!==$('iHook'))$('iHook').value=IU.hook;
  $('iBpm').value=so.bpm;$('iBpmV').textContent=so.bpm;$('iUndo').disabled=!IHIST.length;
- [['iHum','hum'],['iVoice','voice'],['iPerc','perc'],['iNotes','notes'],['iG2','g2'],['iHit','hit']].forEach(([a,b])=>{$(a).classList.toggle('on',IU[b]);$(a).setAttribute('aria-pressed',IU[b]);});
+ [['iHum','hum'],['iCount','count'],['iNotes','notes'],['iHit','hit']].forEach(([a,b])=>{$(a).classList.toggle('on',IU[b]);$(a).setAttribute('aria-pressed',IU[b]);});
  const md2=so.mode==='major'?' mayor':' menor';$('iMeta').textContent=`${m.n} · formas de ${nn(so.key,iFlat(so))}${md2}${k?`, capo ${k}: suena en ${nn(so.key+k,iFlat(so,k))}${md2}`:''} · ritmo ${PATTERNS[so.pat].n} · ${so.hit?'riff corto, estrofa, precoro, coro, poscoro, estrofa, precoro, coro, poscoro, puente, coro, poscoro':'riff, estrofa, coro, estrofa, coro, puente, coro'}`;
  const c2=IU.g2?g2Capo(so):null;$('iCapoTip').innerHTML=capoTip(so)+(IU.g2?(c2!=null?` <b>Guitarra 2:</b> capo ${c2}, arpegio con sus propias formas (las ves en cada sección).`:' No hay una segunda posición cómoda para este tono: cambia el capo.'):'');
  $('iRiffN').textContent=RIFFS[so.riff.t][0];$('iRiffWhy').textContent=RIFFS[so.riff.t][1];$('iRiffT').value=IU.riffT;
+ renderBand();renderSeed();$('iSoloTab').innerHTML=soloOf(so).map((b,i)=>`<div data-b="${i}"><b>${iChord(so,so.secs.Coro.items[b.ci]).name}</b><pre>${tabBar(so,b)}</pre></div>`).join('');
  $('iTab').innerHTML=so.riff.bars.map((b,i)=>`<div data-b="${i}"><b>${iChord(so,so.secs[b.sec].items[b.ci]).name}</b><pre>${tabBar(so,b)}</pre></div>`).join('');
  $('iLab').innerHTML=LAB.map((x,i)=>{const on=x.t?so.riff.t===x.t:x.act==='g2'?IU.g2:ids(so.secs.Coro.items).join()===ids(so.secs.Estrofa.items).join();
   return `<div class="idea"><b>${x.s}</b> <span class="muted small">${x.a}</span><p>${x.q} <a href="${x.u}">Fuente</a></p><button class="sm${on?' on':''}" data-i="${i}">${x.t?'Riff con esta idea':x.act==='g2'?'Sumar guitarra con capo alto':'Un solo bucle de acordes'}</button></div>`;}).join('');
  $('iSecs').innerHTML=partsOf(so).map(([p,n,sec])=>{const L=so.lyr[p];return `<div class="card" style="margin-top:16px"><h3>${n}</h3>
   <div class="row"><button class="sm" data-a="play" data-k="${p}">▶ En bucle</button>${p==='v2'||p==='post'?'':`<button class="sm" data-a="harm" data-k="${p}">↻ Acordes</button><button class="sm" data-a="mel" data-k="${p}">↻ Melodía</button>`}<button class="sm" data-a="lyr" data-k="${p}">↻ Letra</button></div>
-  ${p==='v2'?'<p class="small muted">Mismos acordes y melodía que la estrofa 1, con otra letra.</p>':p==='post'?'<p class="small muted">El gancho sin palabras sobre los acordes del coro: lo que la gente tararea.</p>':`<div class="chips cs wd">${so.secs[sec].items.map((it,i)=>{const c=iChord(so,it);return `<button class="chip" data-a="chord" data-k="${p}" data-i="${i}"><div class="nm">${c.name}</div><div class="rn"><span class="fn f${isFlam(so)&&it.id==='V'?'T':c.fn}">${isFlam(so)&&FDEG[it.id]||it.id}</span></div>${k?`<div class="sh">suena ${iSound(so,c)}</div>`:''}<div class="md">${chordSVG(c.fr,c.root,74)}</div></button>`;}).join('')}</div>${c2!=null?`<div class="small muted">Guitarra 2 · capo ${c2}</div><div class="chips cs wd">${so.secs[sec].items.map((it,i)=>{const v=g2Chord(so,iChord(so,it),c2);return `<button class="chip" data-a="chord2" data-k="${p}" data-i="${i}"><div class="nm">${v.name}</div><div class="md">${chordSVG(v.fr,v.root,74)}</div></button>`;}).join('')}</div>`:''}`}
+  ${p==='v2'?'<p class="small muted">Mismos acordes y melodía que la estrofa 1, con otra letra.</p>':p==='post'?'<p class="small muted">El gancho sin palabras sobre los acordes del coro: lo que la gente tararea.</p>':`<div class="chips cs wd">${so.secs[sec].items.map((it,i)=>{const c=iChord(so,it);return `<button class="chip" data-a="chord" data-k="${p}" data-i="${i}"><div class="nm">${c.name}</div><div class="rn"><span class="fn f${isFlam(so)&&it.id==='V'?'T':c.fn}">${isFlam(so)&&FDEG[it.id]||it.lab||it.id}</span></div>${k?`<div class="sh">suena ${iSound(so,c)}</div>`:''}<div class="md">${chordSVG(c.fr,c.root,74)}</div></button>`;}).join('')}</div>${c2!=null?`<div class="small muted">Guitarra 2 · capo ${c2}</div><div class="chips cs wd">${so.secs[sec].items.map((it,i)=>{const v=g2Chord(so,iChord(so,it),c2);return `<button class="chip" data-a="chord2" data-k="${p}" data-i="${i}"><div class="nm">${v.name}</div><div class="md">${chordSVG(v.fr,v.root,74)}</div></button>`;}).join('')}</div>`:''}`}
   ${L.map((t,i)=>lineHTML(so,p,sec,i,t,L.length)).join('')}</div>`;}).join('');
  $('iCheck').innerHTML=checks(so).map(c=>`<div class="tag"><span style="color:${c[0]?'var(--ok)':'var(--acc)'}">${c[0]?'✓':'⚠'}</span> ${c[1]}</div>`).join('');
  impFb(iChord(so,so.secs.Estrofa.items[0]));impBtns();}
@@ -2315,30 +2288,43 @@ function songText(so,tab){const out=[];partsOf(so).concat([['c','Coro final','Co
  let s=out.join('\n').trim();if(tab)s=`${$('iName').value.trim()||so.lyr.c[0]}\n${MOODS[so.mood].n} · ${so.bpm} BPM · formas de ${nn(so.key,iFlat(so))}${so.mode==='minor'?'m':''}${so.capo?` · capo ${so.capo}`:''}${IU.g2&&g2Capo(so)!=null?`\nGuitarra 2, capo ${g2Capo(so)}: `+secsOf(so).map(q=>q+' '+so.secs[q].items.map(i=>g2Chord(so,iChord(so,i),g2Capo(so)).name).join(' ')).join(' | '):''}\n\nRiff de entrada (${RIFFS[so.riff.t][0]})\n`+so.riff.bars.map(b=>iChord(so,so.secs[b.sec].items[b.ci]).name+'\n'+tabBar(so,b)).join('\n\n')+'\n\n'+s;return s;}
 
 /* ---------- controles ---------- */
-fillSel($('iTheme'),Object.entries(LYR).map(([k,v])=>[k,v.n]));
+fillSel($('iTheme'),[['auto','Según mis palabras']].concat(Object.entries(LYR).map(([k,v])=>[k,v.n])));
 fillSel($('iRiffT'),[['auto','Tipo: sorpréndeme'],...Object.entries(RIFFS).map(([k,v])=>[k,v[0]])]);
 if(rMin!=null&&rMax-rMin>=16)$('iVoz').insertAdjacentHTML('beforeend','<option value="mia">Mi rango medido</option>');
 function iCreate(){impStop();iPush();SONG=newSong();renderImpro();iStore();}
 $('iNew').onclick=()=>{iCreate();toast('Canción nueva');};
-$('iMoods').onclick=e=>{const b=e.target.closest('button');if(!b)return;IU.mood=b.dataset.m;IU.key='auto';IU.pat='auto';if(MOODS[IU.mood].th)IU.theme=MOODS[IU.mood].th;iCreate();};
-$('iUndo').onclick=()=>{if(!IHIST.length)return;impStop();SONG=JSON.parse(IHIST.pop());Object.assign(IU,{mood:SONG.mood,theme:SONG.theme,voz:SONG.voz,words:SONG.wtxt||'',pat:SONG.pat===MOODS[SONG.mood].pat?'auto':SONG.pat});renderImpro();iStore();};
+$('iMoods').onclick=e=>{const b=e.target.closest('button');if(!b)return;IU.mood=b.dataset.m;IU.key='auto';IU.pat='auto';iCreate();};
+$('iUndo').onclick=()=>{if(!IHIST.length)return;impStop();SONG=JSON.parse(IHIST.pop());Object.assign(IU,{mood:SONG.mood,voz:SONG.voz,words:SONG.wtxt||'',pat:SONG.pat===MOODS[SONG.mood].pat?'auto':SONG.pat});renderImpro();iStore();};
+/* banda, solo, acordes propios y letra pegada */
+$('iBands').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=BANDAS[b.dataset.p][1];Object.keys(INST).forEach(k=>bSet(k,l.includes(k)));iStore();const on=IP.on;if(on)renderBand();else renderImpro();};
+$('iBand').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const k=b.dataset.b;bSet(k,!bOn(k));iStore();if(k==='g2'&&!IP.on)renderImpro();else renderBand();if(k==='g2'&&IU.g2&&g2Capo(SONG)==null)toast('Sin segunda posición cómoda: cambia el capo');};
+$('iBand').oninput=e=>{const k=e.target.dataset.v;if(!k)return;IU.vol={...IU.vol,[k]:+e.target.value};if(ctx&&CH.bus===bus&&CH[k])CH[k].g.gain.value=bVol(k)/.7;iStore();};
+$('iSoloPlay').onclick=()=>{if(!IU.band.solo){bSet('solo',true);renderBand();iStore();}impPlay('solo');};$('iSoloNew').onclick=()=>iChange(so=>{so.solo=null;});
+$('iSeed').oninput=e=>seedSet(e.target.value);$('iSeed').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
+$('iSeedO').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=parseChord(b.dataset.n);seedSet((IU.seedT.trim()+' '+b.dataset.n).trim());$('iSeed').value=IU.seedT;if(!IP.on&&p){const so=seedSong();playFr(voicings(p.root,p.type)[0].fr,so.capo);}};
+$('iSeedV').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const so=seedSong(),all=seedAll(so),i=+b.dataset.c;if(all[i].pr){seedSet([IU.seedT.trim(),...all.slice(so.user.length,i+1).map(it=>iChord(so,it).name)].join(' '));$('iSeed').value=IU.seedT;}const c=iChord(so,all[i]);if(!IP.on)showChord({root:c.root+so.capo,type:c.type,fr:c.fr,capo:so.capo});};
+$('iSeedDel').onclick=()=>{seedSet(IU.seedT.trim().split(/[\s,|]+/).slice(0,-1).join(' '));$('iSeed').value=IU.seedT;};
+$('iSeedAlt').onclick=()=>{seedAll(seedSong(),true);renderSeed();};$('iSeedPlay').onclick=()=>impPlay('seed');
+$('iSeedGo').onclick=()=>{iCreate();toast('Canción hecha sobre tus acordes');};
+$('iAsk').onclick=()=>{const t=lyrPrompt(SONG),man=()=>{$('iPaste').value=t;$('iPaste').select();toast('Selecciona el texto y cópialo');};try{navigator.clipboard.writeText(t).then(()=>toast('Copiado: pégalo en Claude y trae la respuesta'),man);}catch(e){man();}};
+$('iPasteGo').onclick=()=>{const t=$('iPaste').value;if(!/\p{L}/u.test(t)){toast('Pega primero una letra');return;}let n=0;iChange(so=>{n=lyrImport(so,t);if(so.riff.t==='gancho')genRiff(so,'gancho');});toast(n?`Letra acomodada en ${n} secciones`:'No encontré versos');};
 /* tus palabras y el ritmo */
 function iChips(){$('iWChips').innerHTML=wParse(IU.words,IU.kinds).map(o=>`<button class="sm" data-w="${esc(o.w)}" title="Toca para corregir qué tipo de palabra es">${esc(o.w)} <span class="muted">${LYK[o.k]}</span></button>`).join('');}
-function iWordsUse(){const ws=wParse(IU.words,IU.kinds);iChange(so=>{so.words=ws;so.wtxt=IU.words;genLyr(so);if(so.riff.t==='gancho')genRiff(so,'gancho');});}
+function iWordsUse(){const ws=wParse(IU.words,IU.kinds);iChange(so=>{so.words=ws;so.wtxt=IU.words;if(!LYR[IU.theme])so.theme=autoTheme(ws,so.mood);genLyr(so);if(so.riff.t==='gancho')genRiff(so,'gancho');});}
 $('iWords').oninput=e=>{IU.words=e.target.value;iChips();iStore();};
 $('iWords').onkeydown=e=>{if(e.key==='Enter'){e.target.blur();$('iWordsGo').click();}};
-$('iWordsGo').onclick=()=>{if(!wParse(IU.words).length&&!(SONG.words||[]).length){toast('Escribe al menos una palabra');$('iWords').focus();return;}iWordsUse();toast(SONG.words.length?'Letra armada: la ves abajo, en cada sección':'Letra sin tus palabras');};
+$('iWordsGo').onclick=()=>{if(!wParse(IU.words).length&&!(SONG.words||[]).length){toast('Escribe al menos una palabra');$('iWords').focus();return;}iWordsUse();toast(SONG.words.length?'Letra armada. Tema: '+LYR[SONG.theme].n:'Letra sin tus palabras');};
 $('iWChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=wParse(IU.words,IU.kinds).find(x=>x.w===b.dataset.w);if(!o)return;IU.kinds={...IU.kinds,[o.w.toLowerCase()]:LYKO[(LYKO.indexOf(o.k)+1)%LYKO.length]};iChips();iStore();};
 $('iPat').onchange=e=>{IU.pat=e.target.value;iChange(so=>{so.pat=PATTERNS[IU.pat]?IU.pat:MOODS[so.mood].pat;secsOf(so).forEach(s=>genMel(so,s));genRiff(so,so.riff.t);});};
-$('iTheme').onchange=e=>{IU.theme=e.target.value;iChange(so=>{so.theme=IU.theme;genLyr(so);if(so.riff.t==='gancho')genRiff(so,'gancho');});};
-$('iKey').onchange=e=>{IU.key=e.target.value;iCreate();};
+$('iTheme').onchange=e=>{IU.theme=e.target.value;iChange(so=>{so.theme=LYR[IU.theme]?IU.theme:autoTheme(so.words||[],so.mood);genLyr(so);if(so.riff.t==='gancho')genRiff(so,'gancho');});};
+$('iKey').onchange=e=>{IU.key=e.target.value;IU.seedT='';iCreate();};
 $('iCapo').onchange=e=>{const v=e.target.value;IU.capo=v;iChange(so=>{so.capo=v==='auto'?rnd((MOODS[so.mood].capo||[2,3,4]).filter(c=>c!==so.capo)):+v;});};
 $('iVoz').onchange=e=>{IU.voz=e.target.value;iChange(so=>{so.voz=IU.voz;so.vcap=so.capo;secsOf(so).forEach(s=>genMel(so,s));if(so.riff.t==='gancho')genRiff(so,'gancho');});};
 $('iSurp').onchange=e=>{IU.surp=+e.target.value;iStore();toast('Se aplica en la próxima canción o en ↻ Acordes');};
 $('iHook').oninput=e=>{IU.hook=e.target.value;iStore();};
 $('iHook').onchange=()=>{const h=IU.hook.trim();if(!SONG||h===SONG.hook)return;iChange(so=>{so.hook=h;if(h){so.lyr.c[0]=so.lyr.c[2]=h;}else genLyr(so,'c');if(so.riff.t==='gancho')genRiff(so,'gancho');});};
 $('iHook').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
-[['iHum','hum'],['iVoice','voice'],['iPerc','perc'],['iNotes','notes'],['iG2','g2'],['iHit','hit']].forEach(([a,b])=>$(a).onclick=()=>{IU[b]=!IU[b];if(b==='hit'){iCreate();toast(IU.hit?'Modo hit: precoro, poscoro y coro temprano':'Modo libre: estrofa, coro y puente');}else if(b==='hum'||b==='notes'||b==='g2'){renderImpro();}else{$(a).classList.toggle('on',IU[b]);$(a).setAttribute('aria-pressed',IU[b]);}iStore();});
+[['iHum','hum'],['iCount','count'],['iNotes','notes'],['iHit','hit']].forEach(([a,b])=>$(a).onclick=()=>{IU[b]=!IU[b];if(b==='hit'){iCreate();toast(IU.hit?'Modo hit: precoro, poscoro y coro temprano':'Modo libre: estrofa, coro y puente');}else if(b==='hum'||b==='notes'){renderImpro();}else{$(a).classList.toggle('on',IU[b]);$(a).setAttribute('aria-pressed',IU[b]);}iStore();});
 $('iBpm').oninput=e=>{SONG.bpm=+e.target.value;$('iBpmV').textContent=SONG.bpm;iStore();};
 $('iPlay').onclick=()=>impPlay('all');$('iRiffPlay').onclick=()=>impPlay('riff');
 $('iRiffT').onchange=e=>{IU.riffT=e.target.value;iChange(so=>genRiff(so,IU.riffT));};$('iRiffNew').onclick=()=>iChange(so=>genRiff(so,IU.riffT));
@@ -2361,11 +2347,11 @@ function editLine(row,k,i){impStop();const old=SONG.lyr[k][i];row.innerHTML='<in
 function impros(){try{return JSON.parse(localStorage.getItem('infa_impros')||'{}');}catch(e){return {};}}
 function renderImpros(sel){fillSel($('iList'),[['','— Mis canciones —'],...Object.keys(impros()).map(k=>[esc(k),esc(k)])],sel||'');}
 $('iSave').onclick=()=>{const n=$('iName').value.trim()||SONG.lyr.c[0],L=impros();if(L[n]&&$('iList').value!==n){toast('Ya existe ese título: cámbialo');return;}L[n]=SONG;try{localStorage.setItem('infa_impros',JSON.stringify(L));toast('Guardada: '+n);$('iName').value=n;}catch(e){toast('No se pudo guardar en este navegador');}renderImpros(n);};
-$('iList').onchange=e=>{const n=e.target.value,d=impros()[n];if(!d)return;impStop();iPush();SONG=JSON.parse(JSON.stringify(d));Object.assign(IU,{mood:SONG.mood,theme:SONG.theme,voz:SONG.voz,key:'auto',words:SONG.wtxt||'',pat:SONG.pat===MOODS[SONG.mood].pat?'auto':SONG.pat});$('iName').value=n;renderImpro();iStore();};
+$('iList').onchange=e=>{const n=e.target.value,d=impros()[n];if(!d)return;impStop();iPush();SONG=JSON.parse(JSON.stringify(d));Object.assign(IU,{mood:SONG.mood,voz:SONG.voz,key:'auto',words:SONG.wtxt||'',pat:SONG.pat===MOODS[SONG.mood].pat?'auto':SONG.pat});$('iName').value=n;renderImpro();iStore();};
 $('iDel').onclick=()=>{const n=$('iList').value;if(!n){toast('Elige una canción de la lista');return;}const L=impros();delete L[n];try{localStorage.setItem('infa_impros',JSON.stringify(L));}catch(e){}renderImpros();toast('Borrada de la lista: '+n);};
 $('iCopy').onclick=()=>{const t=$('iTxt');t.value=songText(SONG,true);const man=()=>{t.style.display='block';t.select();toast('Selecciona el texto y cópialo');};try{navigator.clipboard.writeText(t.value).then(()=>toast('Copiado'),man);}catch(e){man();}};
 $('iToSongs').onclick=()=>{impStop();const t=$('iName').value.trim()||SONG.lyr.c[0];SG2.txt=songText(SONG);SG2.tr=SONG.capo;SG2.capo=SONG.capo;$('sCapo').value=SONG.capo;$('sName').value=t;$('sText').value=SG2.txt;$('songTitle').textContent=t;renderSong();document.querySelector('#nav button[data-t="canciones"]').click();};
-function initImpro(){if(innerWidth<700)$('iLabBox').open=false;try{const d=JSON.parse(localStorage.getItem('infa_impro')||'null');if(d&&d.song&&d.song.v===1&&LYR[d.song.theme]&&MOODS[d.song.mood]){Object.assign(IU,d.ui);SONG=d.song;}}catch(e){}
+function initImpro(){if(innerWidth<700)$('iLabBox').open=false;try{const d=JSON.parse(localStorage.getItem('infa_impro')||'null');if(d&&d.song&&d.song.v===1&&LYR[d.song.theme]&&MOODS[d.song.mood]){if(!d.ui.band){delete d.ui.theme;if(d.ui.perc)d.ui.band={gtr:true,bajo:true,cajon:true};}Object.assign(IU,d.ui);SONG=d.song;}}catch(e){}
  if(!SONG)SONG=newSong();renderImpros();try{renderImpro();}catch(e){SONG=newSong();renderImpro();}document.body.classList.add('imp');}
 
 /* ===================== NAV / INIT ===================== */
